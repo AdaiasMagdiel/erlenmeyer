@@ -2,6 +2,12 @@
 
 A record of all notable changes to **Erlenmeyer**.
 
+## [6.0.3] – 2026-12-18
+
+### 🐛 **Bug Fixes**
+
+- The error handler installed by `App::run()` no longer turns every PHP error into an `ErrorException`. Errors silenced with `@`, errors excluded by `error_reporting()` and deprecations (`E_DEPRECATED`, `E_USER_DEPRECATED`) are left to PHP — so calling a deprecated function such as `curl_close()` on PHP 8.5 no longer results in a 500.
+
 ## [6.0.2] – 2026-08-27
 
 ### 🧹 **Housekeeping**

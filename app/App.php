@@ -191,6 +191,13 @@ class App
 	public function run(): void
 	{
 		set_error_handler(function ($severity, $message, $file, $line) {
+			// Returning false hands the error back to PHP. This covers errors
+			// silenced with @ or excluded by error_reporting, and deprecations,
+			// which are notices about future versions and not failures.
+			if (!(error_reporting() & $severity) || ($severity & (E_DEPRECATED | E_USER_DEPRECATED))) {
+				return false;
+			}
+
 			throw new ErrorException($message, 500, $severity, $file, $line);
 		});
 

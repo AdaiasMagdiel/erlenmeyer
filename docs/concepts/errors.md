@@ -86,6 +86,9 @@ Erlenmeyer falls back to the **generic `Throwable` handler** (the default 500 pa
 Erlenmeyer automatically converts PHP errors (like notices or warnings)
 into `ErrorException` instances, which are then caught by the exception system.
 
+Errors silenced with `@`, errors excluded by `error_reporting()` and
+deprecations are not converted: PHP handles them as usual.
+
 This ensures **consistent error handling** across your entire app.
 
 Example:
