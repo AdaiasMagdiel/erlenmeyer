@@ -1379,6 +1379,8 @@ Erlenmeyer falls back to the <strong>generic <code>Throwable</code> handler</str
 <h2 id="handling-php-errors">🧰 Handling PHP Errors<a class="headerlink" href="#handling-php-errors" title="Permanent link">&para;</a></h2>
 <p>Erlenmeyer automatically converts PHP errors (like notices or warnings)
 into <code>ErrorException</code> instances, which are then caught by the exception system.</p>
+<p>Errors silenced with <code>@</code>, errors excluded by <code>error_reporting()</code> and
+deprecations are not converted: PHP handles them as usual.</p>
 <p>This ensures <strong>consistent error handling</strong> across your entire app.</p>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><span class="x">// Triggers an ErrorException (not a fatal PHP warning)</span>
