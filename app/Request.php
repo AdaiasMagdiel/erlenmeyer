@@ -246,7 +246,8 @@ class Request
      */
     private function initRawBody(string $inputStream): void
     {
-        $this->rawBody = @file_get_contents($inputStream) ?: null;
+        $body = @file_get_contents($inputStream);
+        $this->rawBody = $body === false || $body === '' ? null : $body;
     }
 
     /**
@@ -434,7 +435,7 @@ class Request
             if ($this->jsonError) {
                 throw new RuntimeException("Failed to decode JSON: {$this->jsonError}");
             }
-            return $assoc ? $this->jsonData : ($this->rawBody ? json_decode($this->rawBody) : null);
+            return $assoc ? $this->jsonData : ($this->rawBody !== null ? json_decode($this->rawBody) : null);
         }
 
         if ($this->rawBody !== null) {
@@ -488,7 +489,11 @@ class Request
      */
     public function getFile(string $key, ?int $index = null): ?array
     {
-        if ($index !== null && isset($this->files[$key]['name'][$index])) {
+        if ($index !== null) {
+            if (!isset($this->files[$key]['name'][$index])) {
+                return null;
+            }
+
             return [
                 'name' => $this->files[$key]['name'][$index],
                 'type' => $this->files[$key]['type'][$index],

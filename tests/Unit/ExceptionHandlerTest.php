@@ -39,3 +39,15 @@ test('handler returns null if no match found in hierarchy', function () {
 
     expect($retrieved)->toBeNull();
 });
+
+interface DomainFailure extends Throwable {}
+
+test('handler registered for an interface is used', function () {
+    $handler = new Handler();
+    $handler->register(Throwable::class, fn() => 'generic');
+    $handler->register(DomainFailure::class, fn() => 'domain');
+    $exception = new class extends Exception implements DomainFailure {};
+
+    expect($handler->getHandler($exception)())->toBe('domain')
+        ->and($handler->getHandler(new Exception())())->toBe('generic');
+});

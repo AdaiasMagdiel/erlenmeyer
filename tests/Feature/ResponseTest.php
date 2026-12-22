@@ -264,8 +264,8 @@ test('response setCORS sets origin from string', function () {
 
 test('response setCORS sets origin from array', function () {
     $res = new Response();
-    $res->setCORS(['origin' => ['https://a.com', 'https://b.com']]);
-    expect($res->getHeaders()['Access-Control-Allow-Origin'])->toBe('https://a.com, https://b.com');
+    $res->setCORS(['origin' => ['https://a.com', 'https://b.com']], 'https://a.com');
+    expect($res->getHeaders()['Access-Control-Allow-Origin'])->toBe('https://a.com');
 });
 
 test('response setCORS sets methods from array', function () {
@@ -302,4 +302,48 @@ test('response constructor accepts initial status and headers', function () {
     expect($res->getStatusCode())->toBe(201)
         ->and($res->getHeaders()['X-Custom'])->toBe('hello')
         ->and($res->getHeaders()['X-Other'])->toBe('world');
+});
+
+test('cookie values keep their spaces', function () {
+    $response = (new Response())->withCookie('c', 'a b+c');
+
+    expect($response->getCookies()[0])->toStartWith('c=a%20b%2Bc;');
+});
+
+test('CORS answers with the caller origin when several are allowed', function () {
+    $origins = ['origin' => ['https://a.com', 'https://b.com']];
+
+    $allowed = (new Response())->setCORS($origins, 'https://b.com')->getHeaders();
+    $denied = (new Response())->setCORS($origins, 'https://evil.com')->getHeaders();
+
+    expect($allowed['Access-Control-Allow-Origin'])->toBe('https://b.com')
+        ->and($allowed['Vary'])->toBe('Origin')
+        ->and($denied)->not->toHaveKey('Access-Control-Allow-Origin')
+        ->and($denied['Vary'])->toBe('Origin');
+});
+
+test('CORS keeps an existing Vary header and honours a wildcard in the list', function () {
+    $response = (new Response())->setHeader('Vary', 'Accept');
+    $response->setCORS(['origin' => ['https://a.com']], 'https://a.com');
+    $wildcard = (new Response())->setCORS(['origin' => ['*']])->getHeaders();
+
+    expect($response->getHeaders()['Vary'])->toBe('Accept, Origin')
+        ->and($wildcard['Access-Control-Allow-Origin'])->toBe('*');
+});
+
+test('a failing template leaves no partial output behind', function () {
+    $template = tempnam(sys_get_temp_dir(), 'tpl');
+    file_put_contents($template, 'PARTIAL<?php ob_start(); echo "more"; throw new RuntimeException("broke");');
+    $level = ob_get_level();
+
+    ob_start();
+    try {
+        (new Response())->withTemplate($template);
+    } catch (RuntimeException) {
+    }
+    $output = ob_get_clean();
+    unlink($template);
+
+    expect($output)->toBe('')
+        ->and(ob_get_level())->toBe($level);
 });

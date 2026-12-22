@@ -5,6 +5,7 @@ namespace AdaiasMagdiel\Erlenmeyer;
 use InvalidArgumentException;
 use JsonException;
 use RuntimeException;
+use Throwable;
 
 /**
  * Handles HTTP responses, including headers, status codes, and body rendering.
@@ -229,10 +230,20 @@ class Response
             throw new RuntimeException("Template not found: $templatePath");
         }
 
+        $level = ob_get_level();
         ob_start();
-        extract($data, EXTR_SKIP);
-        include $templatePath;
-        $html = ob_get_clean();
+
+        try {
+            extract($data, EXTR_SKIP);
+            include $templatePath;
+            $html = ob_get_clean();
+        } catch (Throwable $e) {
+            // Drop the half-rendered page, including buffers the template opened.
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+            throw $e;
+        }
 
         return $this->withHtml($html);
     }
@@ -315,7 +326,8 @@ class Response
             throw new RuntimeException("Cannot set cookies after the response has been sent.");
         }
 
-        $cookie = urlencode($name) . '=' . urlencode($value);
+        // PHP decodes cookies without turning "+" back into a space.
+        $cookie = rawurlencode($name) . '=' . rawurlencode($value);
         if ($expire) {
             $cookie .= '; Expires=' . gmdate('D, d M Y H:i:s T', $expire);
         }
@@ -460,18 +472,39 @@ class Response
      * credentials?: bool,
      * max_age?: int
      * } $options CORS configuration options.
+     * @param string|null $requestOrigin Origin of the current request, matched against
+     *     a list of origins. Defaults to the Origin header PHP received.
      * @return self
      * @throws RuntimeException If headers have already been sent.
      */
-    public function setCORS(array $options): self
+    public function setCORS(array $options, ?string $requestOrigin = null): self
     {
         if ($this->isSent) {
             throw new RuntimeException("Cannot configure CORS after the response has been sent.");
         }
 
         if (isset($options['origin'])) {
-            $origin = is_array($options['origin']) ? implode(', ', $options['origin']) : $options['origin'];
-            $this->setHeader('Access-Control-Allow-Origin', $origin);
+            $allowed = (array) $options['origin'];
+
+            if (in_array('*', $allowed, true)) {
+                $this->setHeader('Access-Control-Allow-Origin', '*');
+            } elseif (!is_array($options['origin'])) {
+                $this->setHeader('Access-Control-Allow-Origin', $options['origin']);
+            } else {
+                // Browsers accept a single origin, so answer with the caller's own.
+                $requestOrigin ??= $_SERVER['HTTP_ORIGIN'] ?? null;
+                if ($requestOrigin !== null && in_array($requestOrigin, $allowed, true)) {
+                    $this->setHeader('Access-Control-Allow-Origin', $requestOrigin);
+                } else {
+                    $this->removeHeader('Access-Control-Allow-Origin');
+                }
+
+                // The answer depends on the caller: caches must not share it.
+                $vary = array_filter(array_map('trim', explode(',', $this->headers['Vary'] ?? '')));
+                if (!in_array('Origin', $vary, true)) {
+                    $this->setHeader('Vary', implode(', ', [...$vary, 'Origin']));
+                }
+            }
         }
 
         if (isset($options['methods'])) {

@@ -111,3 +111,14 @@ test('session hasFlash returns true for set flash', function () {
     expect(Session::hasFlash('hf_key'))->toBeTrue();
     Session::getFlash('hf_key');
 });
+
+test('session rejects numeric keys, which PHP would not save', function () {
+    expect(fn() => Session::set('0', 'value'))->toThrow(InvalidArgumentException::class)
+        ->and(fn() => Session::set('42', 'value'))->toThrow(InvalidArgumentException::class);
+});
+
+test('session flash accepts "0" as a key', function () {
+    Session::flash('0', 'flash zero');
+
+    expect(Session::getFlash('0'))->toBe('flash zero');
+});

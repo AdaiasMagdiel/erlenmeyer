@@ -330,3 +330,20 @@ test('request ip skips addresses the client can forge in X-Forwarded-For', funct
     'only proxies' => ['10.0.0.2', '10.0.0.2'],
     'invalid entry' => ['1.2.3.4, garbage', '10.0.0.1'],
 ]);
+
+test('request returns null for a file index that does not exist', function () {
+    $files = ['docs' => ['name' => ['a'], 'type' => ['t'], 'tmp_name' => ['x'], 'error' => [0], 'size' => [1]]];
+    $request = new Request([], [], [], $files);
+
+    expect($request->getFile('docs', 5))->toBeNull()
+        ->and($request->getFile('docs', 0)['name'])->toBe('a');
+});
+
+test('request keeps a body that is just "0"', function () {
+    $file = tempnam(sys_get_temp_dir(), 'body');
+    file_put_contents($file, '0');
+    $request = new Request([], [], [], [], $file);
+    unlink($file);
+
+    expect($request->getRawBody())->toBe('0');
+});

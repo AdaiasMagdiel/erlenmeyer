@@ -20,17 +20,18 @@ class Handler
 
     public function getHandler(Throwable $e): ?Closure
     {
-        $class = get_class($e);
-        while ($class && isset($this->handlers[$class])) {
-            return $this->handlers[$class];
+        // The class itself first, then its parents.
+        for ($class = get_class($e); $class; $class = get_parent_class($class)) {
+            if (isset($this->handlers[$class])) {
+                return $this->handlers[$class];
+            }
         }
 
-        $parent = get_parent_class($class);
-        while ($parent) {
-            if (isset($this->handlers[$parent])) {
-                return $this->handlers[$parent];
+        // Then interfaces, in registration order, leaving Throwable as the last resort.
+        foreach ($this->handlers as $type => $handler) {
+            if ($type !== Throwable::class && interface_exists($type) && $e instanceof $type) {
+                return $handler;
             }
-            $parent = get_parent_class($parent);
         }
 
         return $this->handlers[Throwable::class] ?? null;

@@ -51,8 +51,13 @@ class Session
      */
     public static function set(string $key, $value): void
     {
-        if (empty($key)) {
+        if ($key === '') {
             throw new InvalidArgumentException("Session key cannot be empty.");
+        }
+
+        // PHP silently drops integer keys when it saves the session.
+        if (is_int(array_key_first([$key => null]))) {
+            throw new InvalidArgumentException("Session key cannot be a number: PHP would not save it.");
         }
 
         self::ensureSessionStarted();
@@ -127,7 +132,7 @@ class Session
      */
     public static function flash(string $key, $value): void
     {
-        if (empty($key)) {
+        if ($key === '') {
             throw new InvalidArgumentException("Flash message key cannot be empty.");
         }
 
