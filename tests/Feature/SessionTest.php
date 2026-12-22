@@ -1,5 +1,6 @@
 <?php
 
+use AdaiasMagdiel\Erlenmeyer\App;
 use AdaiasMagdiel\Erlenmeyer\Session;
 
 beforeEach(function () {
@@ -7,6 +8,22 @@ beforeEach(function () {
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_destroy();
     }
+});
+
+test('creating the app does not start a session', function () {
+    Session::close();
+
+    new App();
+
+    expect(session_status())->toBe(PHP_SESSION_NONE);
+});
+
+test('session starts on first use', function () {
+    Session::close();
+
+    Session::get('anything');
+
+    expect(session_status())->toBe(PHP_SESSION_ACTIVE);
 });
 
 test('session sets and gets values', function () {

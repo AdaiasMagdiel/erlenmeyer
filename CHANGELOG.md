@@ -2,6 +2,12 @@
 
 A record of all notable changes to **Erlenmeyer**.
 
+## [Unreleased]
+
+### ⚠️ **BREAKING CHANGES**
+
+- `App` no longer calls `session_start()` in its constructor. The session now starts on the first call to a `Session` method, so requests that never use it get no session cookie and hold no session lock. If your code reads or writes `$_SESSION` directly, switch to the `Session` class or call `session_start()` yourself. Call `Session` before echoing output, since a session cannot start after the headers are sent.
+
 ## [6.0.4] – 2026-12-22
 
 ### 🛡️ **Security Improvements**
