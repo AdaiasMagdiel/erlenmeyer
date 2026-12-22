@@ -3,7 +3,7 @@
 The `Response` object in Erlenmeyer gives you full control over what is sent back to the client —  
 whether it’s plain text, HTML, JSON, or file downloads.
 
-It’s designed to be **explicit and immutable**: each method returns the same `Response` instance,  
+It’s designed to be **explicit and fluent**: each method changes and returns the same `Response` instance,  
 allowing for fluent chaining and predictable output.
 
 ---
@@ -120,7 +120,8 @@ $app->get('/download', function ($req, $res) {
 });
 ```
 
-This automatically sets the correct MIME type and streams the file content.
+This automatically sets the MIME type and sends the file as a download. The whole file is loaded into memory, so
+let the web server deliver very large files.
 
 ---
 

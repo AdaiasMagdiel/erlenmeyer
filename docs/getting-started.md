@@ -63,6 +63,12 @@ project/
 
 ## ⚙️ Bootstrap File
 
+The example below reads `.env` files with a separate package. Install it, or delete those lines:
+
+```bash
+composer require vlucas/phpdotenv
+```
+
 Your `bootstrap.php` typically loads the autoloader, environment variables,
 and initializes anything your app needs.
 

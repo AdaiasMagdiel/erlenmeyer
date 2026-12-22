@@ -16,7 +16,7 @@ $app->setExceptionHandler(TypeError::class, function ($req, $res, $e) {
     $res->setStatusCode(400)
         ->withJson([
             'error' => 'Invalid type',
-            'message' => $e->getMessage(),
+            'message' => 'Something went wrong',
         ])
         ->send();
 });
@@ -29,7 +29,7 @@ class ValidationException extends Exception {}
 
 $app->setExceptionHandler(ValidationException::class, function ($req, $res, $e) {
     $res->setStatusCode(422)
-        ->withJson(['error' => $e->getMessage()])
+        ->withJson(['error' => 'Something went wrong'])
         ->send();
 });
 ```
@@ -58,7 +58,7 @@ $app->setExceptionHandler(Throwable::class, function ($req, $res, $e) {
     $res->setStatusCode(500)
         ->withJson([
             'status' => 'error',
-            'message' => $e->getMessage(),
+            'message' => 'Something went wrong',
         ])
         ->send();
 });
@@ -77,7 +77,7 @@ function recordError(Throwable $e, $req): void
 {
     $entry = [
         'timestamp' => date('c'),
-        'message' => $e->getMessage(),
+        'message' => 'Something went wrong',
         'file' => $e->getFile(),
         'line' => $e->getLine(),
         'request' => [
@@ -112,7 +112,7 @@ $app = new App();
 // Handler for validation exceptions
 $app->setExceptionHandler(ValidationException::class, function ($req, $res, $e) {
     recordError($e, $req);
-    $res->setStatusCode(422)->withJson(['error' => $e->getMessage()])->send();
+    $res->setStatusCode(422)->withJson(['error' => 'Something went wrong'])->send();
 });
 
 // Global fallback handler

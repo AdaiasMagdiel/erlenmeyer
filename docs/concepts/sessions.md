@@ -10,7 +10,7 @@ making it ideal for login states, form feedback, or transient notifications.
 
 ## 🧩 Overview
 
-The `Session` class wraps PHP’s native session API and ensures that a session is  
+The `Session` class wraps PHP's native session API and ensures that a session is  
 always started automatically when needed.
 
 You can store, retrieve, check, and remove session data with clear, predictable methods.
@@ -36,10 +36,10 @@ if (Session::has('user_id')) {
 
 ## ⚙️ Starting a Session
 
-You don’t need to call `session_start()` manually —
+You don't need to call `session_start()` manually —
 Erlenmeyer does this automatically whenever you interact with `Session`.
 
-If a session isn’t active yet, it’s started transparently.
+If a session isn't active yet, it's started transparently.
 
 ---
 
@@ -66,9 +66,9 @@ if (Session::has('theme')) {
 
 ## ⚡ Flash Messages
 
-Flash messages are temporary session values that last **for one request only**.
+Flash messages are temporary session values that stay until they are read **once**.
 
-They’re perfect for redirect-based workflows — for example, after a form submission.
+They're perfect for redirect-based workflows — for example, after a form submission.
 
 ```php
 // On form submission
@@ -93,7 +93,7 @@ The message is automatically removed after being retrieved.
 
 - Flash messages are stored internally under the `$_SESSION['flash']` array.
 - When you call `getFlash()`, the item is returned and immediately removed.
-- If the flash container becomes empty, it’s cleared completely.
+- If the flash container becomes empty, it's cleared completely.
 
 Example:
 
@@ -159,20 +159,20 @@ session ID with a new one. This prevents session fixation attacks where an attac
 pre-sets a known session ID before the user authenticates.
 
 ```php
-$app->post(‘/login’, function ($req, $res) {
+$app->post('/login', function ($req, $res) {
     $user = authenticate(
-        $req->getFormDataParam(‘email’),
-        $req->getFormDataParam(‘password’)
+        $req->getFormDataParam('email'),
+        $req->getFormDataParam('password')
     );
 
     if ($user) {
         Session::regenerate(); // Replace the session ID on privilege change
-        Session::set(‘user_id’, $user[‘id’]);
-        return $res->redirect(‘/dashboard’);
+        Session::set('user_id', $user['id']);
+        return $res->redirect('/dashboard');
     }
 
-    Session::flash(‘error’, ‘Invalid credentials’);
-    return $res->redirect(‘/login’);
+    Session::flash('error', 'Invalid credentials');
+    return $res->redirect('/login');
 });
 ```
 
@@ -183,8 +183,8 @@ AJAX calls or long-running operations, this causes requests from the same user t
 Call `Session::close()` as soon as you are done writing to the session:
 
 ```php
-$app->post(‘/track’, function ($req, $res) {
-    Session::set(‘last_seen’, time());
+$app->post('/track', function ($req, $res) {
+    Session::set('last_seen', time());
     Session::close(); // Other tabs can now access the session immediately
 
     $data = doSlowWork();
@@ -198,7 +198,7 @@ $app->post(‘/track’, function ($req, $res) {
 
 ✅ **Sessions are automatically started** when needed.
 ❌ **Do not call `session_start()` manually** — Erlenmeyer handles it.
-🧩 **Flash data is temporary** — once read, it’s gone.
+🧩 **Flash data is temporary** — once read, it's gone.
 🔒 **Always validate user input** before storing it in the session.
 🛡️ **Call `Session::regenerate()`** after login to prevent session fixation.
 ⚡ **Call `Session::close()`** before slow operations to unblock concurrent requests.

@@ -241,7 +241,8 @@ Test:
 ```php
 $response = $client->get('/boom');
 $this->assertEquals(500, $response->getStatusCode());
-$this->assertStringContainsString('Boom', $response->getBody());
+// The message is hidden unless the app calls setDebug()
+$this->assertStringNotContainsString('Boom', $response->getBody());
 ```
 
 ---

@@ -83,7 +83,7 @@ Redirects are checked first. Routes are checked second.
 
 #### Return format — Redirect match
 
-```php
+```text
 [
     'type'   => 'redirect',
     'to'     => '/new-path',
@@ -93,7 +93,7 @@ Redirects are checked first. Routes are checked second.
 
 #### Return format — Route match
 
-```php
+```text
 [
     'type'        => 'route',
     'handler'     => callable,

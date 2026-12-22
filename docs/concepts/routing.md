@@ -60,18 +60,18 @@ A `GET` route also answers `HEAD` requests, unless you register a `HEAD` route f
 You can register routes for any HTTP verb, or for multiple ones at once:
 
 ```php
-$app->get('/users', ...);
-$app->post('/users', ...);
-$app->put('/users/[id]', ...);
-$app->delete('/users/[id]', ...);
-$app->patch('/users/[id]', ...);
+$app->get('/users', $handler);
+$app->post('/users', $handler);
+$app->put('/users/[id]', $handler);
+$app->delete('/users/[id]', $handler);
+$app->patch('/users/[id]', $handler);
 ```
 
 Or combine several in one call:
 
 ```php
-$app->match(['GET', 'POST'], '/contact', ...);
-$app->any('/ping', ...); // handles all methods
+$app->match(['GET', 'POST'], '/contact', $handler);
+$app->any('/ping', $handler); // handles all methods
 ```
 
 ---
@@ -153,7 +153,7 @@ $auth = function ($req, $res, $next, $params) {
         $res->withText('Unauthorized')->setStatusCode(401)->send();
         return;
     }
-    $next($req, $res, new stdClass());
+    $next($req, $res, $params);
 };
 
 $app->get('/secure', fn($req, $res) => $res->withText('Welcome!')->send(), [$auth]);

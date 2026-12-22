@@ -165,16 +165,18 @@ Global log → Route auth → Route Handler
 ## Example: chaining multiple middlewares
 
 ```php
-$log = fn($req, $res, $next) => (
-    error_log("[LOG] {$req->getMethod()} {$req->getUri()}"),
-    $next($req, $res, new stdClass())
-);
+$log = function ($req, $res, $next, $params) {
+    error_log("[LOG] {$req->getMethod()} {$req->getUri()}");
+    $next($req, $res, $params);
+};
 
-$auth = fn($req, $res, $next) => (
-    $req->getQueryParam('token') === 'secret'
-        ? $next($req, $res, new stdClass())
-        : $res->withText('Unauthorized')->setStatusCode(401)->send()
-);
+$auth = function ($req, $res, $next, $params) {
+    if ($req->getQueryParam('token') !== 'secret') {
+        $res->withText('Unauthorized')->setStatusCode(401)->send();
+        return;
+    }
+    $next($req, $res, $params);
+};
 
 $app->addMiddleware($log);
 $app->get('/admin', fn($req, $res) => $res->withText('Admin OK')->send(), [$auth]);

@@ -71,12 +71,12 @@ use TypeError;
 $app->setExceptionHandler(RuntimeException::class, function ($req, $res, $e) {
     $res->withJson([
         'error' => 'Runtime error',
-        'message' => $e->getMessage(),
+        'message' => 'Something went wrong',
     ])->setStatusCode(500)->send();
 });
 
 $app->setExceptionHandler(TypeError::class, function ($req, $res, $e) {
-    $res->withText("Invalid type: {$e->getMessage()}")
+    $res->withText("Invalid type")
         ->setStatusCode(400)
         ->send();
 });
@@ -134,7 +134,7 @@ $app->setExceptionHandler(DomainException::class, fn($req, $res, $e) =>
 $app->setExceptionHandler(Throwable::class, fn($req, $res, $e) =>
     $res->withJson([
         'error' => 'Unexpected server error',
-        'message' => $e->getMessage()
+        'message' => 'Something went wrong'
     ])->setStatusCode(500)->send()
 );
 ```

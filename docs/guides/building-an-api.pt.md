@@ -185,7 +185,7 @@ $app->set404Handler(function (Request $req, Response $res) {
 $app->setExceptionHandler(Throwable::class, function (Request $req, Response $res, Throwable $e) {
     $res->withJson([
         'error' => 'Server error',
-        'message' => $e->getMessage(),
+        'message' => 'Something went wrong',
     ])->setStatusCode(500)->send();
 });
 ```

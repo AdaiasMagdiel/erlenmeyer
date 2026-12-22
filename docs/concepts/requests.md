@@ -94,9 +94,21 @@ Uploaded files are available through `getFile()` or `getFiles()`:
 ```php
 $file = $req->getFile('avatar');
 
-if ($file && $file['error'] === UPLOAD_ERR_OK) {
-    move_uploaded_file($file['tmp_name'], 'uploads/' . $file['name']);
+if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2_000_000) {
+    return $res->withError(400, 'Invalid upload');
 }
+
+// Decide the type from the content. The name and type sent by the client can be anything.
+$extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
+$type = mime_content_type($file['tmp_name']);
+
+if (!isset($extensions[$type])) {
+    return $res->withError(415, 'Only JPEG and PNG images are accepted');
+}
+
+// Generate the name yourself, and store it outside the public directory.
+$name = bin2hex(random_bytes(16)) . '.' . $extensions[$type];
+move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/' . $name);
 ```
 
 For multiple uploads under the same key:
@@ -179,5 +191,7 @@ $json = $req->getJson(true); // associative array
 
 ---
 
-!!! note "Under the hood"
-	Request sanitizes all query and form values automatically with `htmlspecialchars()` to prevent accidental HTML injection.
+!!! danger "Input is not sanitized"
+    Query, form, JSON, header and route values arrive exactly as the client sent them.
+    Escape them when you print them (`htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`),
+    use prepared statements for SQL, and validate them before using them anywhere else.
