@@ -1,293 +1,98 @@
-# Building an API
+# Construindo uma API
 
-!!! note "Tradução em andamento"
-    Esta página ainda não foi traduzida para pt-BR e está exibindo o conteúdo original em inglês. [Ajude a traduzir](https://github.com/AdaiasMagdiel/Erlenmeyer).
+Uma pequena API JSON de tarefas, com validação e erros consistentes.
 
+## Primeiro os erros
 
-Erlenmeyer makes it simple to build **clean, lightweight, and fully structured APIs**  
-— with routes, middleware, error handling, and JSON responses — all in plain PHP.
-
-This guide walks you through creating a basic RESTful API step by step.
-
----
-
-## 🧩 Project Setup
-
-Create a new project folder:
-
-```bash
-mkdir my-api
-cd my-api
-```
-
-Install Erlenmeyer via Composer:
-
-```bash
-composer require adaiasmagdiel/erlenmeyer
-```
-
-Create the main entry point:
-
-```
-my-api/
-└── public/
-    └── index.php
-```
-
----
-
-## ⚙️ Basic Application
-
-Start by creating a minimal API that returns a JSON response.
+Uma API deve responder JSON mesmo quando algo falha ou o caminho não existe:
 
 ```php
 <?php
 require __DIR__ . '/../vendor/autoload.php';
 
 use AdaiasMagdiel\Erlenmeyer\App;
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
 
 $app = new App();
 
-$app->get('/hello', function (Request $req, Response $res, stdClass $params): Response {
-    return $res->withJson(['message' => 'Hello, API!']);
-});
+$app->set404Handler(fn($req, $res) => $res->withError(404, 'Não encontrado'));
 
-$app->run();
-```
-
-Now run the built-in PHP server:
-
-```bash
-php -S localhost:8000 -t public
-```
-
-Visit:
-👉 [http://localhost:8000/hello](http://localhost:8000/hello)
-
-You should see:
-
-```json
-{ "message": "Hello, API!" }
-```
-
----
-
-## 🧱 Defining Routes
-
-Erlenmeyer supports all common HTTP verbs:
-
-```php
-$app->get('/users', $handler);
-$app->post('/users', $handler);
-$app->put('/users/[id]', $handler);
-$app->delete('/users/[id]', $handler);
-```
-
-### Example
-
-```php
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
-
-$users = [
-    ['id' => 1, 'name' => 'Alice'],
-    ['id' => 2, 'name' => 'Bob'],
-];
-
-$app->get('/users', function (Request $req, Response $res, stdClass $params): Response {
-    global $users;
-    return $res->withJson($users);
-});
-
-$app->get('/users/[id]', function (Request $req, Response $res, stdClass $params): Response {
-    global $users;
-
-    $id = (int) $params->id;
-    $user = array_values(array_filter($users, fn($u) => $u['id'] === $id))[0] ?? null;
-
-    if (!$user) {
-        return $res->withJson(['error' => 'User not found'])
-                   ->setStatusCode(404);
-    }
-
-    return $res->withJson($user);
+$app->setExceptionHandler(Throwable::class, function ($req, $res, $e) {
+    error_log((string) $e);
+    $res->withError(500, 'Erro interno');
 });
 ```
 
----
-
-## 🧩 Handling JSON Requests
-
-To read JSON input from the client:
+## Dados
 
 ```php
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
-
-$app->post('/users', function (Request $req, Response $res, stdClass $params): Response {
-    $data = $req->getJson(true);
-
-    if (!$data || empty($data['name'])) {
-        return $res->withJson(['error' => 'Invalid input'])
-                   ->setStatusCode(400);
-    }
-
-    return $res->withJson([
-        'message' => 'User created successfully',
-        'user' => $data,
-    ])->setStatusCode(201);
-});
+$db = new PDO('sqlite:' . __DIR__ . '/../data/tarefas.sqlite');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+$db->exec('CREATE TABLE IF NOT EXISTS tarefas (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL)');
 ```
 
----
+Uma variável criada fora de um handler precisa ser importada com `use`.
 
-## 🧠 Using Middleware
-
-Middleware can handle cross-cutting concerns such as authentication or logging.
+## Endpoints
 
 ```php
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
+$app->get('/tarefas', function ($req, $res) use ($db) {
+    $res->withJson($db->query('SELECT id, titulo FROM tarefas')->fetchAll());
+});
 
-$app->addMiddleware(function (Request $req, Response $res, callable $next, stdClass $params): void {
-    $token = $req->getHeader('Authorization');
-
-    if ($token !== 'Bearer secret123') {
-        $res->withJson(['error' => 'Unauthorized'])
-            ->setStatusCode(401)
-            ->send();
+$app->post('/tarefas', function ($req, $res) use ($db) {
+    try {
+        $dados = $req->getJson();
+    } catch (RuntimeException) {
+        $res->withError(400, 'Envie um corpo JSON válido');
         return;
     }
 
-    $next($req, $res, $params);
-});
-```
-
-This will run before every route — you can also apply it to specific routes if needed.
-
----
-
-## 🧰 Error Handling
-
-Erlenmeyer lets you define custom error handlers for exceptions or HTTP 404s.
-
-```php
-use Throwable;
-
-$app->set404Handler(function (Request $req, Response $res) {
-    $res->withJson(['error' => 'Endpoint not found'])
-        ->setStatusCode(404)
-        ->send();
-});
-
-$app->setExceptionHandler(Throwable::class, function (Request $req, Response $res, Throwable $e) {
-    $res->withJson([
-        'error' => 'Server error',
-        'message' => 'Something went wrong',
-    ])->setStatusCode(500)->send();
-});
-```
-
----
-
-## 🧪 Testing the API
-
-You can use **ErlenClient** to test your API routes programmatically.
-
-```php
-use AdaiasMagdiel\Erlenmeyer\Testing\ErlenClient;
-
-$client = new ErlenClient($app);
-
-$response = $client->get('/users');
-echo $response->getBody();
-```
-
-This simulates HTTP requests without running a web server — perfect for automated testing.
-
----
-
-## 🧩 Full Example
-
-Here’s a small but complete API that supports listing, adding, and fetching users:
-
-```php
-<?php
-require __DIR__ . '/../vendor/autoload.php';
-
-use AdaiasMagdiel\Erlenmeyer\App;
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
-
-$app = new App();
-
-$users = [
-    ['id' => 1, 'name' => 'Alice'],
-    ['id' => 2, 'name' => 'Bob'],
-];
-
-$app->get('/users', function (Request $req, Response $res, stdClass $params): Response {
-    global $users;
-    return $res->withJson($users);
-});
-
-$app->get('/users/[id]', function (Request $req, Response $res, stdClass $params): Response {
-    global $users;
-    $id = (int) $params->id;
-    $user = array_values(array_filter($users, fn($u) => $u['id'] === $id))[0] ?? null;
-
-    if (!$user) {
-        return $res->withJson(['error' => 'User not found'])
-                   ->setStatusCode(404);
+    $titulo = is_array($dados) && is_string($dados['titulo'] ?? null) ? trim($dados['titulo']) : '';
+    if ($titulo === '') {
+        $res->withError(422, 'O campo "titulo" é obrigatório');
+        return;
     }
 
-    return $res->withJson($user);
+    $db->prepare('INSERT INTO tarefas (titulo) VALUES (?)')->execute([$titulo]);
+    $id = (int) $db->lastInsertId();
+
+    $res->setStatusCode(201)
+        ->setHeader('Location', "/tarefas/{$id}")
+        ->withJson(['id' => $id, 'titulo' => $titulo]);
 });
 
-$app->post('/users', function (Request $req, Response $res, stdClass $params): Response {
-    global $users;
+$app->delete('/tarefas/[id]', function ($req, $res, $params) use ($db) {
+    $consulta = $db->prepare('DELETE FROM tarefas WHERE id = ?');
+    $consulta->execute([$params->id]);
 
-    $data = $req->getJson();
-    $id = count($users) + 1;
-
-    $user = ['id' => $id, 'name' => $data['name']];
-    $users[] = $user;
-
-    return $res->withJson([
-        'message' => 'User added',
-        'user' => $user,
-    ])->setStatusCode(201);
+    $consulta->rowCount()
+        ? $res->setStatusCode(204)
+        : $res->withError(404, 'Tarefa não encontrada');
 });
 
 $app->run();
 ```
 
-Run it, then test with:
+## Experimente
 
 ```bash
-curl http://localhost:8000/users
-curl http://localhost:8000/users/1
-curl -X POST -H "Content-Type: application/json" \
-     -d '{"name": "Charlie"}' http://localhost:8000/users
+php -S localhost:8000 -t public public/index.php
+curl -X POST localhost:8000/tarefas -H "Content-Type: application/json" -d '{"titulo":"Escrever docs"}'
+curl localhost:8000/tarefas
 ```
 
----
+## Códigos de status usados aqui
 
-## 🚀 Summary
+| Código | Significado                          |
+| ------ | ------------------------------------ |
+| 200    | Sucesso com corpo                    |
+| 201    | Criado, com `Location`               |
+| 204    | Sucesso sem corpo                    |
+| 400    | A requisição não pode ser lida       |
+| 422    | Legível, mas os dados são inválidos  |
+| 404    | O recurso não existe                 |
 
-| Concept        | Description                                 |
-| -------------- | ------------------------------------------- |
-| **Routes**     | Define endpoints for GET, POST, PUT, DELETE |
-| **JSON**       | Use `withJson()` for structured responses   |
-| **Requests**   | Parse body with `$req->getJson()`           |
-| **Middleware** | Handle authentication, logging, etc.        |
-| **Errors**     | Customize 404 and exception handlers        |
-| **Testing**    | Use `ErlenClient` to simulate API calls     |
+## Próximo passo
 
----
-
-!!! tip "Keep it modular"
-	For larger APIs, organize your routes into separate files or controllers —
-	Erlenmeyer is flexible enough to scale cleanly without adding complexity.
+Proteja com [autenticação](handling-cors-and-auth.md) e cubra com [testes](testing.md).

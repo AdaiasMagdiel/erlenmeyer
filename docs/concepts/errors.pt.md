@@ -1,173 +1,79 @@
-# Error Handling
+# Tratamento de erros
 
-!!! note "Tradução em andamento"
-    Esta página ainda não foi traduzida para pt-BR e está exibindo o conteúdo original em inglês. [Ajude a traduzir](https://github.com/AdaiasMagdiel/Erlenmeyer).
+Toda exceção não capturada em uma rota ou middleware chega a um tratador, então uma falha não
+mostra uma página quebrada.
 
+## O padrão
 
-Erlenmeyer provides a simple yet powerful mechanism for handling **errors and exceptions** —  
-from route-level issues to application-wide exception mapping.
-
-You can define **custom exception handlers**, **global fallbacks**, and **graceful 404 pages**,  
-all while keeping things clear and explicit.
-
----
-
-## 🧩 Default Behavior
-
-By default, Erlenmeyer catches all uncaught exceptions and displays a simple HTML error page:
+O visitante vê apenas:
 
 ```html
 <h1>500 Internal Server Error</h1>
 ```
 
-The exception is written to PHP's error log. The message is not shown to the client; during local
-development, call `$app->setDebug()` to see it on the page.
-
-If no route matches the request, the framework automatically runs the **404 handler** —
-which is also customizable.
-
----
-
-## ⚙️ Custom 404 Handler
-
-You can override the default 404 handler using `set404Handler()`:
+A exceção vai para o log de erros do PHP. Em desenvolvimento você pode mostrar a mensagem:
 
 ```php
-$app->set404Handler(function (Request $req, Response $res) {
-    $res->setStatusCode(404)
-        ->withHtml('<h1>Oops! Page not found 😕</h1>')
-        ->send();
+$app->setDebug(getenv('APP_ENV') === 'development');
+```
+
+Nunca ligue isso em produção: mensagens costumam trazer consultas, caminhos ou credenciais.
+
+## Seus tratadores
+
+```php
+$app->setExceptionHandler(Throwable::class, function ($req, $res, Throwable $e) {
+    error_log((string) $e);                          // agora o log é por sua conta
+    $res->setStatusCode(500)->withText('Algo deu errado');
 });
 ```
 
-This handler is called when **no route matches** and **no static asset** is served.
+Um tratador recebe a requisição, a resposta e a exceção. Defina o status, ou ele fica como estava.
 
-You can include route info, headers, or even return JSON for API responses.
+## Exceções com significado
 
-```php
-$app->set404Handler(fn($req, $res) =>
-    $res->withJson([
-        'error' => 'Resource not found',
-        'path' => $req->getUri()
-    ])->setStatusCode(404)->send()
-);
-```
-
----
-
-## 🧱 Exception Handling
-
-Erlenmeyer lets you **map specific exception classes** to custom handlers using
-`setExceptionHandler($class, $callable)`.
-
-Each handler receives the current `Request`, `Response`, and the thrown exception instance.
-
-Example:
+Crie suas classes para separar problemas esperados de bugs:
 
 ```php
-use RuntimeException;
-use TypeError;
+class NaoEncontrado extends DomainException {}
 
-$app->setExceptionHandler(RuntimeException::class, function ($req, $res, $e) {
-    $res->withJson([
-        'error' => 'Runtime error',
-        'message' => 'Something went wrong',
-    ])->setStatusCode(500)->send();
+$app->setExceptionHandler(NaoEncontrado::class, function ($req, $res, NaoEncontrado $e) {
+    $res->withError(404, $e->getMessage());     // mensagem que você escreveu para o cliente
 });
 
-$app->setExceptionHandler(TypeError::class, function ($req, $res, $e) {
-    $res->withText("Invalid type")
-        ->setStatusCode(400)
-        ->send();
+$app->get('/usuarios/[id]', function ($req, $res, $params) use ($usuarios) {
+    $usuario = $usuarios->buscar($params->id) ?? throw new NaoEncontrado('Usuário não encontrado');
+    $res->withJson($usuario);
 });
 ```
 
-If an exception doesn’t match any registered class,
-Erlenmeyer falls back to the **generic `Throwable` handler** (the default 500 page).
+Isso deixa os handlers curtos. Devolver o erro direto, com `$res->withError()`, é igualmente bom
+quando só uma rota precisa.
 
----
+## Qual tratador roda
 
-## 🧰 Handling PHP Errors
+1. A classe exata da exceção.
+2. As classes pai, da mais próxima para a mais distante.
+3. Uma interface que ela implementa, na ordem de registro.
+4. `Throwable`.
 
-Erlenmeyer automatically converts PHP errors (like notices or warnings)
-into `ErrorException` instances, which are then caught by the exception system.
+## Warnings e notices do PHP
 
-Errors silenced with `@`, errors excluded by `error_reporting()` and
-deprecations are not converted: PHP handles them as usual.
+Sob o `run()`, warnings e notices viram `ErrorException`, então uma variável indefinida para a
+requisição em vez de ser impressa na página. Erros silenciados com `@`, excluídos pelo
+`error_reporting()` e deprecações ficam com o PHP.
 
-This ensures **consistent error handling** across your entire app.
+Erros fatais, como falta de memória, pulam os seus tratadores e mostram um "Fatal Error" genérico.
 
-Example:
+## Depois que a saída começou
 
-```php
-// Triggers an ErrorException (not a fatal PHP warning)
-echo $undefinedVar;
-```
+Se o erro acontecer depois que parte da resposta chegou ao cliente, o status não pode mais mudar.
+O erro vai para o log.
 
-→ The exception is caught, logged, and rendered using your registered handlers.
+## 404 não é exceção
 
----
+Caminhos desconhecidos vão para o [handler de 404](routing.md#unknown-paths).
 
-## 🔄 Exception Resolution Order
+## Veja também
 
-When an exception is thrown, Erlenmeyer searches for a handler in this order:
-
-1. Exact match (e.g., `TypeError`)
-2. Parent class (e.g., `Error`)
-3. Generic `Throwable` handler (fallback)
-
-This means you can safely define **specific handlers first**
-and let more general ones handle everything else.
-
----
-
-## 🚀 Example: Full Error Stack
-
-```php
-$app->setExceptionHandler(DomainException::class, fn($req, $res, $e) =>
-    $res->withJson([
-        'error' => 'Domain violation',
-        'message' => $e->getMessage()
-    ])->setStatusCode(422)->send()
-);
-
-$app->setExceptionHandler(Throwable::class, fn($req, $res, $e) =>
-    $res->withJson([
-        'error' => 'Unexpected server error',
-        'message' => 'Something went wrong'
-    ])->setStatusCode(500)->send()
-);
-```
-
-Then, if your route throws:
-
-```php
-throw new DomainException("Invalid email format");
-```
-
-You’ll get:
-
-```json
-{
-  "error": "Domain violation",
-  "message": "Invalid email format"
-}
-```
-
----
-
-## 🧭 Summary
-
-| Concept               | Description                                 |
-| --------------------- | ------------------------------------------- |
-| **404 Handler**       | Custom response when no route matches       |
-| **Exception Handler** | Maps exception classes to custom handlers   |
-| **Error Conversion**  | PHP warnings and notices become exceptions  |
-| **Fallback**          | Default 500 handler for uncaught exceptions |
-
----
-
-!!! tip "Keep it clean"
-	Because handlers receive both the `Request` and `Response`,
-	you can return HTML for web apps, JSON for APIs,
-	or even integrate third-party logging and monitoring tools like Sentry or Bugsnag.
+[Handlers personalizados](../advanced/custom-handlers.md) · [Segurança](../guides/security.md)

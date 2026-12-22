@@ -111,3 +111,33 @@ plugins:
         - locale: pt
           name: Português (Brasil)
           build: true
+          nav_translations:
+            Home: Início
+            Installation: Instalação
+            Quickstart: Início rápido
+            Overview: Visão geral
+            1. Project layout: 1. Estrutura do projeto
+            2. Database: 2. Banco de dados
+            4. Accounts: 4. Contas
+            5. Notes: 5. Notas
+            6. Tests and next steps: 6. Testes e próximos passos
+            Topics: Tópicos
+            Routing: Rotas
+            Requests: Requisições
+            Responses: Respostas
+            Sessions: Sessões
+            Error handling: Tratamento de erros
+            Guides: Guias
+            Security: Segurança
+            File uploads: Upload de arquivos
+            Building an API: Construindo uma API
+            CORS and authentication: CORS e autenticação
+            Testing: Testes
+            Organizing a project: Organizando um projeto
+            Deployment: Deploy
+            Upgrading: Atualizando
+            API reference: Referência da API
+            Custom handlers: Handlers personalizados
+
+validation:
+  anchors: warn

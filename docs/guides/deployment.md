@@ -34,7 +34,7 @@ for gated downloads that *do* need to go through PHP.
 ## Apache
 
 Use `mod_rewrite` to send everything except real files to `index.php`. This is the same
-`.htaccess` from [Getting Started](../getting-started.md#recommended-htaccess):
+`.htaccess` to place in your public folder:
 
 ```apache
 RewriteEngine On
@@ -160,7 +160,7 @@ client IP from `X-Forwarded-For` instead:
 $app->setTrustedProxies(['172.18.0.1']); // your proxy/load balancer's IP
 ```
 
-Never trust a proxy IP you don't control — see [Concepts → Requests](../concepts/requests.md#getting-client-info)
+Never trust a proxy IP you don't control — see [Concepts → Requests](../concepts/requests.md#behind-a-proxy)
 for why.
 
 **HTTPS detection.** `Request::isSecure()` checks `$_SERVER['HTTPS']` and
@@ -192,6 +192,6 @@ correctly.
 
 ## See Also
 
-- [Getting Started](../getting-started.md) — local development setup
+- [Installation](../installation.md) — local development setup
 - [Concepts → Requests](../concepts/requests.md) — client IP and trusted proxies in depth
 - [Reference → App](../reference/App.md) — `setTrustedProxies()`

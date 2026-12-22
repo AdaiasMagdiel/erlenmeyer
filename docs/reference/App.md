@@ -1,334 +1,72 @@
-# Class: `AdaiasMagdiel\Erlenmeyer\App`
+# App
 
-**Namespace:** `AdaiasMagdiel\Erlenmeyer`  
-**Defined in:** `app/App.php`
-
----
+`AdaiasMagdiel\Erlenmeyer\App` registers routes and runs the application.
 
 !!! tip "Explained with examples"
     [Routing](../concepts/routing.md) · [Middleware](../concepts/middleware.md) · [Error handling](../concepts/errors.md)
 
-## Overview
-
-The `App` class is the core of the Erlenmeyer framework.  
-It provides routing, middleware, and error management.
-
----
-
-## Properties
-
-| Name                 | Visibility | Type               | Description                                              |
-| -------------------- | ---------- | ------------------ | -------------------------------------------------------- |
-| `$router`            | private    | `Router`           | Handles route registration and matching.                 |
-| `$exceptionHandler`  | private    | `ExceptionHandler` | Manages exception handler registration and dispatch.     |
-| `$globalMiddlewares` | private    | `array`            | Global middlewares executed on every request.            |
-| `$notFoundHandler`   | private    | `Closure`          | Default 404 handler.                                     |
-| `$fallbackHandler`   | private    | `?Closure`         | Optional fallback handler called before 404.             |
-
----
-
-## Constructor
+## Running
 
 ### `__construct()`
 
-Initializes the application, sets up the router and the exception handler,
-and registers default 404 and 500 handlers. It does not start a session. Takes no parameters.
-
----
-
-## Public Methods
-
-### `setDebug(bool $debug = true): void`
-
-Shows the error message on the default 500 and fatal error pages. It is off by default, and the
-details only go to PHP's error log. Turn it on for local development only.
-
----
-
-### `setTrustedProxies(array $ips): void`
-
-Sets the list of proxy IPs trusted to set `X-Forwarded-For`. When the immediate connecting
-peer (`REMOTE_ADDR`) is in this list, `Request::getIp()` resolves the client IP from that
-header instead of `REMOTE_ADDR`. Leave empty (the default) to always use `REMOTE_ADDR`.
-
-#### Parameters
-
-| Name   | Type    | Description                        |
-| ------ | ------- | ----------------------------------- |
-| `$ips` | `array` | List of trusted proxy IP addresses. |
-
----
-
-### `group(string $prefix, callable $callback, array $middlewares = []): void`
-
-Nests route registrations under a shared path prefix and middleware set. Groups can be nested.
-
-#### Parameters
-
-| Name           | Type       | Description                                                        |
-| -------------- | ---------- | ------------------------------------------------------------------- |
-| `$prefix`      | `string`   | Path prefix prepended to every route registered inside the group.   |
-| `$callback`    | `callable` | Closure that registers routes (e.g. `$app->get(...)`) for the group.|
-| `$middlewares` | `array`    | Middlewares applied to every route registered inside the group.     |
-
-```php
-$app->group('/admin', function () use ($app) {
-    $app->get('/users', function ($req, $res) {
-        $res->withJson(['users' => []])->send();
-    });
-}, [$authMiddleware]);
-```
-
----
-
-### `setExceptionHandler(string $throwableClass, callable $handler): void`
-
-Registers a handler for a specific exception type.
-
-#### Parameters
-
-| Name              | Type       | Description                                                     |
-| ----------------- | ---------- | --------------------------------------------------------------- |
-| `$throwableClass` | `string`   | Exception class name (must extend `Throwable`).                 |
-| `$handler`        | `callable` | Handler callable `(Request $req, Response $res, Throwable $e)`. |
-
-#### Throws
-
-- `InvalidArgumentException` – If `$throwableClass` is not a subclass of `Throwable`.
-
----
-
-### `route(string $method, string $route, callable $action, array $middlewares = []): void`
-
-Registers a route with an HTTP method and handler.
-
-#### Parameters
-
-| Name           | Type       | Description                                                |
-| -------------- | ---------- | ---------------------------------------------------------- |
-| `$method`      | `string`   | HTTP method (`GET`, `POST`, `PUT`, etc.).                  |
-| `$route`       | `string`   | Route pattern (supports `[param]` placeholders).           |
-| `$action`      | `callable` | Handler `(Request $req, Response $res, stdClass $params)`. |
-| `$middlewares` | `array`    | Optional middlewares specific to the route.                |
-
-#### Throws
-
-- `InvalidArgumentException` – If method is invalid.
-
----
-
-### HTTP Method Helpers
-
-| Method                                                                                  | Description                                    |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `get(string $route, callable $action, array $middlewares = []): void`                   | Registers a `GET` route.                       |
-| `post(string $route, callable $action, array $middlewares = []): void`                  | Registers a `POST` route.                      |
-| `put(string $route, callable $action, array $middlewares = []): void`                   | Registers a `PUT` route.                       |
-| `delete(string $route, callable $action, array $middlewares = []): void`                | Registers a `DELETE` route.                    |
-| `patch(string $route, callable $action, array $middlewares = []): void`                 | Registers a `PATCH` route.                     |
-| `options(string $route, callable $action, array $middlewares = []): void`               | Registers an `OPTIONS` route.                  |
-| `head(string $route, callable $action, array $middlewares = []): void`                  | Registers a `HEAD` route.                      |
-| `any(string $route, callable $action, array $middlewares = []): void`                   | Registers a handler for all HTTP methods.      |
-| `match(array $methods, string $route, callable $action, array $middlewares = []): void` | Registers a handler for specific HTTP methods. |
-
----
-
-### `redirect(string $from, string $to, bool $permanent = false): void`
-
-Registers an internal redirect from one path to another.
-
-#### Parameters
-
-| Name         | Type     | Description                                        |
-| ------------ | -------- | -------------------------------------------------- |
-| `$from`      | `string` | Source path.                                       |
-| `$to`        | `string` | Target path.                                       |
-| `$permanent` | `bool`   | Whether to use HTTP 301 (`true`) or 302 (`false`). |
-
----
-
-### `set404Handler(callable $action): void`
-
-Registers a custom handler for **404 Not Found** responses.
-
-The handler must be a callable function with the following signature:
-
-```php
-function (Request $req, Response $res, stdClass $params): void
-```
-
-#### Parameters
-
-| Name      | Type       | Description                                                                                                                    |
-| --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `$action` | `callable` | Function or closure executed when no route matches the request. Must accept `(Request $req, Response $res, stdClass $params)`. |
-
----
-
-### `setFallbackHandler(callable $action): void`
-
-Registers a **fallback handler** invoked when no route matches, before the 404 handler.
-
-The fallback handler receives the same signature as route handlers:
-
-```php
-function (Request $req, Response $res, stdClass $params): void
-```
-
-#### Parameters
-
-| Name      | Type       | Description                                                                       |
-| --------- | ---------- | --------------------------------------------------------------------------------- |
-| `$action` | `callable` | Callable invoked when no route matches. Receives `(Request, Response, stdClass)`. |
-
-#### Behavior
-
-- If a fallback handler is registered, it is called instead of the 404 handler.
-- Global middlewares are **not** applied to the fallback handler.
-- If the fallback handler does not send a response, execution stops there — no automatic 404 is triggered.
-
-#### Use Cases
-
-- Single-page applications (SPA) that need to serve `index.html` for all unmatched routes
-- Catch-all proxy patterns
-- Custom "not found" logic that attempts something before returning 404
-
-#### Example — SPA catch-all
-
-```php
-$app->setFallbackHandler(function (Request $req, Response $res, $params) {
-    $res->withTemplate(__DIR__ . '/views/app.html')->send();
-});
-```
-
-#### Example — Try a CMS before 404
-
-```php
-$app->setFallbackHandler(function (Request $req, Response $res, $params) {
-    $page = CMS::findPage($req->getUri());
-
-    if ($page) {
-        $res->withHtml($page->render())->send();
-    } else {
-        $res->setStatusCode(404)->withHtml('<h1>Page Not Found</h1>')->send();
-    }
-});
-```
-
----
-
-### `addMiddleware(callable $middleware): void`
-
-Adds a global middleware applied to all requests.
-
-A middleware is a **callable function** expected to follow this signature:
-
-```php
-function (Request $req, Response $res, callable $next, stdClass $params): void
-```
-
-Each middleware can:
-
-- Access and modify the `Request` and `Response` objects.
-- Call `$next($req, $res, $params)` to continue execution.
-- Stop the chain (e.g., to send an error or custom response).
-- Optionally inject data into `$params` for downstream handlers.
-
-#### Parameters
-
-| Name          | Type       | Description                                                                                                               |
-| ------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `$middleware` | `callable` | A function or closure that matches the signature `(Request $req, Response $res, callable $next, stdClass $params): void`. |
-
----
+Registers the default 404 and 500 handlers. It does not start a session.
 
 ### `run(): void`
 
-Executes the application lifecycle:
-
-- Registers PHP error/shutdown handlers
-- Creates request/response instances
-- Dispatches matched routes or assets
-- Sends the final response
-
-#### Throws
-
-- `RuntimeException` – If execution fails or headers cannot be sent.
-
----
+Handles the current request and sends the response. Turns PHP warnings into exceptions while it runs.
 
 ### `handle(Request $req, Response $res): Response`
 
-Processes a manually supplied request and returns a `Response`.
+Handles a given request and returns the response. `ErlenClient` uses it. A handler may already have sent the response.
 
-#### Parameters
+## Routes
 
-| Name   | Type       | Description        |
-| ------ | ---------- | ------------------ |
-| `$req` | `Request`  | Request instance.  |
-| `$res` | `Response` | Response instance. |
+### `get|post|put|patch|delete|options|head(string $route, callable $action, array $middlewares = []): void`
 
-#### Returns
+Registers a route for that method.
 
-`Response` – Populated response after route handling.
+### `any(string $route, callable $action, array $middlewares = []): void`
 
----
+Registers the route for all seven methods.
 
-## Private Methods
+### `match(array $methods, string $route, callable $action, array $middlewares = []): void`
 
-### `handleFallbackOrNotFound(Request $req, Response $res): void`
+Registers the route for the listed methods.
 
-Called when no route matches. Executes the fallback handler if registered,
-otherwise applies global middlewares and invokes the 404 handler.
+### `route(string $method, string $route, callable $action, array $middlewares = []): void`
 
-| Name   | Type       | Description          |
-| ------ | ---------- | -------------------- |
-| `$req` | `Request`  | The current request. |
-| `$res` | `Response` | The response object. |
+Registers one method given as text. Throws `InvalidArgumentException` for an unknown one.
 
----
+### `group(string $prefix, callable $callback, array $middlewares = []): void`
 
-### `handleException(Throwable $e, Request $req, Response $res): void`
+Routes registered inside `$callback` receive the prefix and the middleware. The callback takes no arguments.
 
-Delegates to the `ExceptionHandler` to find and invoke the most specific registered
-handler for the thrown exception. Falls back to a plain 500 response if none matches.
+### `redirect(string $from, string $to, bool $permanent = false): void`
 
-| Name   | Type        | Description                |
-| ------ | ----------- | -------------------------- |
-| `$e`   | `Throwable` | The exception.             |
-| `$req` | `Request`   | The current request.       |
-| `$res` | `Response`  | The current response.      |
+Redirects with 302, or 301 when permanent. Runs no middleware.
 
----
+## Behavior
 
-### `applyMiddlewares(callable $handler, array $middlewares): callable`
+### `addMiddleware(callable $middleware): void`
 
-Wraps a handler with a stack of middleware closures using reverse iteration.
+Adds a middleware to every route and to the 404 handler.
 
-| Name           | Type       | Description                   |
-| -------------- | ---------- | ----------------------------- |
-| `$handler`     | `callable` | The final route handler.      |
-| `$middlewares` | `array`    | List of middlewares to apply. |
+### `set404Handler(callable $action): void`
 
-**Returns:** `callable` — Composed callable chain with all middlewares applied.
+Called with `($req, $res, $params)` when nothing matches.
 
----
+### `setFallbackHandler(callable $action): void`
 
-## Behavior Summary
+Replaces the 404 handler. Global middleware does not run before it.
 
-| Feature            | Description                                                            |
-| ------------------ | ---------------------------------------------------------------------- |
-| Routing            | Regex-based pattern matching with dynamic parameters `[param]`.        |
-| Middlewares        | Global and route-specific, with `$next` chaining.                      |
-| Exception Handling | Per-class exception mapping with class hierarchy traversal.            |
-| Fallback Handler   | Optional catch-all called before 404, bypasses global middlewares.     |
+### `setExceptionHandler(string $throwableClass, callable $handler): void`
 
----
+Handler `($req, $res, $exception)` for a class or interface. Throws `InvalidArgumentException` if it is not a `Throwable`.
 
-## See Also
+### `setDebug(bool $debug = true): void`
 
-- [`Router`](./Router.md)
-- [`ExceptionHandler`](./ExceptionHandler.md)
-- [`Request`](./Request.md)
-- [`Response`](./Response.md)
-- [`Session`](./Session.md)
+Shows error messages on the default error pages. Development only.
+
+### `setTrustedProxies(array $ips): void`
+
+Proxy addresses allowed to set `X-Forwarded-For`. Exact addresses, no ranges.

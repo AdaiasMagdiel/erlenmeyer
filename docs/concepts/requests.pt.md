@@ -1,201 +1,111 @@
-# Handling Requests
+# Requisições
 
-!!! note "Tradução em andamento"
-    Esta página ainda não foi traduzida para pt-BR e está exibindo o conteúdo original em inglês. [Ajude a traduzir](https://github.com/AdaiasMagdiel/Erlenmeyer).
+`Request` é o que o cliente enviou. É o primeiro argumento de todo handler e middleware.
 
+!!! danger "A entrada não é sanitizada"
+    Valores de query, formulário, JSON, headers e rota chegam exatamente como o cliente mandou.
+    Escape ao imprimir, use prepared statements no SQL e valide antes de qualquer outra coisa.
 
-Erlenmeyer’s `Request` object gives you a clean, expressive way  
-to interact with incoming HTTP requests — from query strings and forms  
-to JSON payloads, uploaded files, and headers.
-
----
-
-## Accessing the Request
-
-Every route in Erlenmeyer receives the request object as the first argument:
+## Método e caminho
 
 ```php
-$app->get('/hello', function (Request $req, Response $res) {
-    $name = $req->getQueryParam('name', 'world');
-    $res->withText("Hello, {$name}!")->send();
-});
+$req->getMethod();   // "GET"
+$req->getUri();      // "/busca" (sem query string, ainda codificado)
 ```
 
-Here, `/hello?name=Adaias` responds with:
-
-```
-Hello, Adaias!
-```
-
-And `/hello` responds with:
-
-```
-Hello, world!
-```
-
----
-
-## Reading Query and Form Data
+## Query string e formulários
 
 ```php
-$name = $req->getQueryParam('name');   // ?name=John
-$email = $req->getFormDataParam('email'); // POST form input
+$pagina = (int) $req->getQueryParam('pagina', 1);    // /posts?pagina=2
+$email = $req->getFormDataParam('email', '');        // campo POST
+
+$req->getQueryParams();                              // todos, como array
+$req->getFormData();
 ```
 
-You can also get all parameters at once:
+Um valor pode ser um **array**: `?tag[]=a&tag[]=b`. O visitante pode fazer isso em qualquer
+campo, então confira antes de usar funções de string:
 
 ```php
-$req->getQueryParams(); // returns array
-$req->getFormData();    // returns array
+$email = $req->getFormDataParam('email', '');
+if (!is_string($email)) {
+    $email = '';
+}
 ```
 
----
+Os dados de formulário são o que o PHP coloca em `$_POST`, preenchido só em requisições `POST`.
+Um formulário com `_method` continua sendo um `POST` por baixo e funciona. Um `PUT` de verdade,
+vindo de um cliente de API, manda os dados no corpo: leia com `getJson()` ou `getRawBody()`.
 
-## Working with JSON
+## JSON
 
-Erlenmeyer automatically decodes JSON payloads when the `Content-Type`
-header is `application/json`.
-
-```php
-$app->post('/api/data', function (Request $req, Response $res) {
-    $data = $req->getJson();
-    $res->withJson(['received' => $data])->send();
-});
-```
-
-If the request body isn’t valid JSON, you can safely handle it:
+`getJson()` **lança exceção** se o `Content-Type` não começar com `application/json` ou se o corpo
+for inválido. Uma exceção não tratada é um 500, então transforme em 400:
 
 ```php
-if ($req->getJsonError()) {
-    $res->withError(400, "Invalid JSON: " . $req->getJsonError())->send();
+try {
+    $dados = $req->getJson();
+} catch (RuntimeException $e) {
+    $res->withError(400, 'Envie um corpo JSON válido');
+    return;
+}
+
+if (!is_array($dados) || !is_string($dados['nome'] ?? null)) {
+    $res->withError(422, 'O campo "nome" é obrigatório');
     return;
 }
 ```
 
----
+`getJson(assoc: false)` devolve objetos. `getJson(ignoreContentType: true)` pula a conferência do
+header e devolve `null` para JSON inválido, útil em webhooks que mandam o tipo errado.
 
-## Headers and Metadata
-
-```php
-$agent = $req->getHeader('User-Agent');
-$all   = $req->getHeaders();
-
-if ($req->isSecure()) {
-    // Request made over HTTPS
-}
-
-if ($req->isAjax()) {
-    // X-Requested-With: XMLHttpRequest
-}
-```
-
----
-
-## Accessing Files
-
-Uploaded files are available through `getFile()` or `getFiles()`:
+## Corpo bruto
 
 ```php
-$file = $req->getFile('avatar');
-
-if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2_000_000) {
-    return $res->withError(400, 'Invalid upload');
-}
-
-// Decide the type from the content. The name and type sent by the client can be anything.
-$extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
-$type = mime_content_type($file['tmp_name']);
-
-if (!isset($extensions[$type])) {
-    return $res->withError(415, 'Only JPEG and PNG images are accepted');
-}
-
-// Generate the name yourself, and store it outside the public directory.
-$name = bin2hex(random_bytes(16)) . '.' . $extensions[$type];
-move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/' . $name);
+$payload = $req->getRawBody();   // necessário para conferir assinaturas de webhook
 ```
 
-For multiple uploads under the same key:
+## Headers e cookies
 
 ```php
-$file1 = $req->getFile('images', 0);
-$file2 = $req->getFile('images', 1);
+$req->getHeader('Authorization');   // ignora maiúsculas, null se ausente
+$req->hasHeader('X-Requested-With');
+$req->getHeaders();                 // nomes em minúsculas
+
+$tema = $_COOKIE['tema'] ?? 'claro';   // cookies vêm direto do PHP
 ```
 
----
-
-## Getting Client Info
+## Arquivos
 
 ```php
-$ip = $req->getIp();
-$ua = $req->getUserAgent();
+$foto = $req->getFile('foto');           // name, type, tmp_name, error, size
+$segunda = $req->getFile('fotos', 1);    // de <input name="fotos[]" multiple>
 ```
 
-By default, `getIp()` returns `REMOTE_ADDR` — the address of whoever opened the TCP
-connection. It does **not** trust the `X-Forwarded-For` header, because any client can send
-that header with an arbitrary value; trusting it blindly lets a client spoof its IP for
-rate limiting, audit logs, or IP-based access rules.
+Tratar um upload com segurança pede cuidado: siga [Upload de arquivos](../guides/file-uploads.md).
 
-If your app sits behind a reverse proxy or load balancer, tell Erlenmeyer which peer is
-allowed to set that header:
+## Informações do cliente
 
 ```php
-$app->setTrustedProxies(['10.0.0.1']); // your proxy's IP
+$req->getIp();
+$req->getUserAgent();
+$req->isAjax();     // X-Requested-With: XMLHttpRequest, que o cliente pode não mandar
+$req->isSecure();   // HTTPS
 ```
 
-Once `REMOTE_ADDR` matches an entry in that list, `getIp()` reads `X-Forwarded-For` from right to
-left, skipping your trusted proxies, and returns the first other address. Anything further left may
-have been written by the client. If requests pass through more than one proxy, list all of them.
-With no trusted proxies configured (the default), `X-Forwarded-For` is ignored entirely.
+### Atrás de um proxy {#behind-a-proxy}
 
-See [Guides → Deploying to Production](../guides/deployment.md#behind-a-reverse-proxy-trusted-ips-and-https-detection)
-for the Nginx/Traefik/Caddy setups where this actually comes up.
-
----
-
-## Handling Tokens or Auth Checks
-
-Because the `Request` gives you direct access to headers and params,
-you can implement lightweight auth guards easily:
+Por padrão `getIp()` é o `REMOTE_ADDR`, quem abriu a conexão. O header `X-Forwarded-For` é
+ignorado, porque qualquer um pode enviá-lo. Atrás de um proxy ou balanceador, informe qual é:
 
 ```php
-if ($req->getQueryParam('token') !== 'secret') {
-    $res->withText('Unauthorized')->setStatusCode(401)->send();
-    return;
-}
+$app->setTrustedProxies(['10.0.0.1']);
 ```
 
-!!! tip "Combine with middleware"
-	For real-world applications, prefer wrapping authentication or validation logic in a middleware — it’s cleaner and reusable across multiple routes.
+Aí `getIp()` lê o `X-Forwarded-For` da direita para a esquerda, pulando os seus proxies, e devolve
+o primeiro endereço que não é um deles. Liste todos os proxies da cadeia. Veja
+[Deploy](../guides/deployment.md#behind-a-reverse-proxy-trusted-ips-and-https-detection).
 
----
+## Veja também
 
-## Low-level Access
-
-When needed, you can also inspect the raw body or decoded JSON directly:
-
-```php
-$raw = $req->getRawBody();
-$json = $req->getJson(true); // associative array
-```
-
----
-
-## Summary
-
-| Method                             | Description              |
-| ---------------------------------- | ------------------------ |
-| `getQueryParam($key, $default)`    | Read query string values |
-| `getFormDataParam($key, $default)` | Read POST form fields    |
-| `getJson()`                        | Decode JSON payloads     |
-| `getHeader($name)`                 | Retrieve a header        |
-| `getFile($key)`                    | Get uploaded file info   |
-| `getIp()` / `getUserAgent()`       | Access client metadata   |
-| `isAjax()` / `isSecure()`          | Detect request type      |
-
----
-
-!!! danger "Input is not sanitized"
-    Query, form, JSON, header and route values arrive exactly as the client sent them.
-    Escape them when you print them (`htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`),
-    use prepared statements for SQL, and validate them before using them anywhere else.
+[Respostas](responses.md) · [Referência do Request](../reference/Request.md)

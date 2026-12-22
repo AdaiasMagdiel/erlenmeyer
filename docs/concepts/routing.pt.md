@@ -1,194 +1,125 @@
-# Routing
+# Rotas
 
-!!! note "Tradução em andamento"
-    Esta página ainda não foi traduzida para pt-BR e está exibindo o conteúdo original em inglês. [Ajude a traduzir](https://github.com/AdaiasMagdiel/Erlenmeyer).
-
-
-Routing in Erlenmeyer follows the same philosophy as the rest of the framework: **simplicity and clarity first**.  
-You declare routes directly on the `App` instance — no separate route files or rigid structures required.
-
----
-
-## How routing works
-
-At its core, routing is managed by the [`App`](../reference/App.md) class.  
-Each route maps an HTTP method and a URI pattern to a callable handler:
+Uma rota liga um método HTTP e um caminho a uma função.
 
 ```php
-$app->get('/hello', function (Request $req, Response $res) {
-    $res->withText('Hello world!')->send();
+$app->get('/sobre', function ($req, $res, $params) {
+    $res->withText('Sobre nós');
 });
 ```
 
-Under the hood, routes are stored internally as regular expressions, allowing Erlenmeyer to support dynamic parameters and even fallback routes.
+O handler pode ser qualquer callable: uma closure, o nome de uma função, `[$objeto, 'metodo']`
+ou um objeto invocável. Para controllers, veja
+[Organizando um projeto](../guides/project-layout.md).
 
----
-
-## Dynamic parameters
-
-Parameters are enclosed in square brackets `[]`, and match any characters up to the next `/`. Values arrive already URL-decoded:
+## Métodos
 
 ```php
-$app->get('/users/[id]', function ($req, $res, $params) {
-    $res->withJson(['id' => $params->id])->send();
+$app->get('/usuarios', $listar);
+$app->post('/usuarios', $criar);
+$app->put('/usuarios/[id]', $substituir);
+$app->patch('/usuarios/[id]', $atualizar);
+$app->delete('/usuarios/[id]', $remover);
+$app->options('/usuarios', $preflight);
+$app->head('/usuarios', $headers);
+
+$app->match(['GET', 'POST'], '/contato', $contato);   // vários
+$app->any('/webhook', $webhook);                      // todos
+```
+
+`GET` também responde `HEAD`, a menos que você registre uma rota `HEAD` para o mesmo caminho.
+
+Um caminho que só existe para outro método responde **404**, não 405.
+
+## Parâmetros
+
+Nomes entre colchetes capturam parte do caminho:
+
+```php
+$app->get('/posts/[ano]/[slug]', function ($req, $res, $params) {
+    $res->withJson(['ano' => $params->ano, 'slug' => $params->slug]);
+});
+
+$app->get('/relatorios/relatorio-[ano].pdf', $baixar);   // dentro de um trecho
+```
+
+Um parâmetro casa com qualquer caractere exceto `/` e chega decodificado da URL. Tudo fora dos
+colchetes é texto literal. Uma barra codificada (`%2F`) continua codificada.
+
+### Validando parâmetros
+
+Não existem regras de tipo como `[id:int]`. Confira o valor no handler:
+
+```php
+$app->get('/usuarios/[id]', function ($req, $res, $params) {
+    if (!ctype_digit($params->id)) {
+        $res->setStatusCode(404)->withText('Não encontrado');
+        return;
+    }
+    $res->withJson(['id' => (int) $params->id]);
 });
 ```
 
-You can use as many parameters as you need, and Erlenmeyer will map them into a `$params` object:
+Parâmetro é entrada do usuário. Pode conter espaços, `<` ou `..`: nunca o coloque em um caminho de
+arquivo ou no HTML sem conferir. Veja [Segurança](../guides/security.md).
+
+## Grupos de rotas {#route-groups}
+
+Compartilhe um prefixo e middleware:
 
 ```php
-$app->get('/posts/[year]/[slug]', fn($req, $res, $p)
-    => $res->withJson($p)->send());
+$app->group('/admin', function () use ($app) {
+    $app->get('/usuarios', $listar);              // GET /admin/usuarios
+
+    $app->group('/relatorios', function () use ($app) {
+        $app->get('/vendas', $vendas);            // GET /admin/relatorios/vendas
+    }, [$exigeContador]);
+}, [$exigeAdmin]);
 ```
 
-Internally, `/users/[id]` becomes:
+Grupos podem ser aninhados. `/admin/relatorios/vendas` executa `$exigeAdmin`, depois
+`$exigeContador`, depois o handler. Um prefixo vazio (`''`) compartilha só o middleware.
 
-```
-#^/users/([^\/]+)$#D
-```
-
-Parameters can also be part of a segment, as in `/files/report-[year].pdf`. Everything outside
-the brackets is matched literally. An encoded slash (`%2F`) stays encoded, so a parameter never
-contains `/`.
-
-!!! warning "Validate parameters"
-    A parameter is user input and may contain any other character, including spaces, `<` and `..`.
-    Validate it for your use, and escape it before printing it as HTML.
-
-A `GET` route also answers `HEAD` requests, unless you register a `HEAD` route for the same path.
-
----
-
-## Route methods
-
-You can register routes for any HTTP verb, or for multiple ones at once:
+## Redirecionamentos
 
 ```php
-$app->get('/users', $handler);
-$app->post('/users', $handler);
-$app->put('/users/[id]', $handler);
-$app->delete('/users/[id]', $handler);
-$app->patch('/users/[id]', $handler);
+$app->redirect('/blog-antigo', '/blog');       // 302, temporário
+$app->redirect('/legado', '/', true);          // 301, permanente
 ```
 
-Or combine several in one call:
+Use 301 só quando a mudança for definitiva: o navegador memoriza. Os redirecionamentos são
+conferidos antes das rotas e **não** passam por middleware. Para redirecionar com uma regra, como
+exigir login, chame `$res->redirect()` em um handler.
 
-```php
-$app->match(['GET', 'POST'], '/contact', $handler);
-$app->any('/ping', $handler); // handles all methods
-```
-
----
-
-## Redirects
-
-Simple route redirection is built in:
-
-```php
-$app->redirect('/old-home', '/new-home');
-$app->redirect('/legacy', '/', permanent: true);
-```
-
-The second parameter defines the destination, and the optional `permanent` flag triggers a 301 redirect instead of 302.
-
----
-
-## Fallbacks and 404s
-
-If no route matches, Erlenmeyer will:
-
-1. Call the fallback handler (if registered via `setFallbackHandler()`);
-2. Otherwise, call the 404 handler.
-
-You can customize the 404 handler at any time:
+## Caminhos desconhecidos {#unknown-paths}
 
 ```php
 $app->set404Handler(function ($req, $res) {
-    $res->setStatusCode(404)->withHtml('<h1>Not found</h1>')->send();
+    $res->setStatusCode(404)->withTemplate(__DIR__ . '/templates/404.php');
 });
 ```
 
----
-
-## Route Groups
-
-Group related routes under a shared path prefix and middleware set with `group()`:
+Um *fallback handler* substitui o de 404 e decide por conta própria, o que serve a uma aplicação
+de página única:
 
 ```php
-$app->group('/admin', function () use ($app) {
-    $app->get('/users', function ($req, $res) {
-        $res->withJson(['users' => []])->send();
-    });
-
-    $app->get('/users/[id]', function ($req, $res, $params) {
-        $res->withJson(['id' => $params->id])->send();
-    });
-}, [$authMiddleware]);
+$app->setFallbackHandler(function ($req, $res) {
+    $res->withHtml(file_get_contents(__DIR__ . '/public/app.html'));
+});
 ```
 
-This registers `GET /admin/users` and `GET /admin/users/[id]`, both running `$authMiddleware`
-before the route handler. The prefix and middlewares only apply to routes registered inside
-the callback — nothing outside the group is affected.
+!!! warning
+    O middleware global roda antes do handler de 404, mas **não** antes de um fallback handler.
 
-Groups can be nested; prefixes concatenate and middlewares accumulate from the outermost
-group inward:
+## Ordem e precedência
 
-```php
-$app->group('/admin', function () use ($app) {
-    $app->group('/reports', function () use ($app) {
-        $app->get('/sales', $handler); // -> GET /admin/reports/sales
-    }, [$reportsMiddleware]);
-}, [$authMiddleware]);
-// /admin/reports/sales runs $authMiddleware then $reportsMiddleware, then $handler
-```
+1. Redirecionamentos.
+2. Rotas sem parâmetros. `/usuarios/novo` vence `/usuarios/[id]`, em qualquer ordem.
+3. Rotas com parâmetros com o mesmo primeiro trecho, na ordem de registro.
+4. Rotas cujo primeiro trecho é um parâmetro.
 
-`redirect()` called inside a group is prefixed the same way as routes.
+Registrar de novo o mesmo método e caminho substitui o handler anterior.
 
----
+## Veja também
 
-## Middlewares
-
-Each route can have its own middleware chain.
-A middleware receives a `$next()` callback to continue the execution flow:
-
-```php
-$auth = function ($req, $res, $next, $params) {
-    if ($req->getQueryParam('token') !== 'secret') {
-        $res->withText('Unauthorized')->setStatusCode(401)->send();
-        return;
-    }
-    $next($req, $res, $params);
-};
-
-$app->get('/secure', fn($req, $res) => $res->withText('Welcome!')->send(), [$auth]);
-```
-
-You can also register **global middlewares**:
-
-```php
-$app->addMiddleware($auth);
-```
-
-They will be applied to **every** route automatically.
-
----
-
-## Under the hood
-
-Route matching is handled by the `Router` class and is optimized to avoid scanning every
-registered route on each request:
-
-- **Redirects** and **static routes** (no `[param]` segments, e.g. `/users`, `/about`) are
-  stored in hash maps keyed by the normalized URI. Matching them is a direct `O(1)` lookup —
-  no regex involved.
-- **Dynamic routes** (containing `[param]` segments) are compiled to a regex once, at
-  registration time, and grouped by their first static URI segment (e.g. everything under
-  `/users/...` is bucketed together). On each request, only the bucket matching the incoming
-  URI's first segment — plus routes whose first segment is itself dynamic — is scanned with
-  `preg_match`, instead of every dynamic route in the app.
-- The first candidate whose pattern matches wins; matched groups are mapped into the
-  `$params` object passed to your handler.
-- If nothing matches, the fallback handler runs if registered, otherwise the 404 handler.
-
-This keeps lookups fast without needing a general-purpose routing tree, which fits
-Erlenmeyer's goal of staying small and easy to reason about.
+[Middleware](middleware.md) · [Requisições](requests.md) · [Referência do Router](../reference/Router.md)

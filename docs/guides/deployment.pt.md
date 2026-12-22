@@ -1,23 +1,18 @@
-# Deploying to Production
+# Deploy em produção
 
-!!! note "Tradução em andamento"
-    Esta página ainda não foi traduzida para pt-BR e está exibindo o conteúdo original em inglês. [Ajude a traduzir](https://github.com/AdaiasMagdiel/Erlenmeyer).
+O Erlenmeyer não tem um passo de deploy próprio: é PHP puro atrás de um front controller. O que
+importa é o servidor web mandar toda requisição para um único ponto de entrada (`index.php` ou
+`public/index.php`) e, se ele estiver atrás de um proxy ou balanceador, informar ao Erlenmeyer em
+qual confiar.
 
-
-Erlenmeyer has no framework-specific deployment step — it's plain PHP behind a front
-controller. What matters is getting your web server to route every request to a single
-entry point (`index.php` or `public/index.php`) and, if that server sits behind a reverse
-proxy or load balancer, telling Erlenmeyer which peer to trust.
-
-This guide covers the front-controller setup for the servers you'll most likely deploy
-behind: **Apache**, **Nginx**, **Caddy**, and **Traefik**.
+Este guia cobre **Apache**, **Nginx**, **Caddy** e **Traefik**.
 
 ---
 
-## The Front Controller Pattern
+## O padrão front controller
 
-Every request — whatever the URL — should reach the same PHP file, which boots `App` and
-lets Erlenmeyer's router decide what runs:
+Toda requisição, seja qual for a URL, deve chegar ao mesmo arquivo PHP, que monta o `App` e deixa
+o roteador decidir o que executar:
 
 ```php
 <?php
@@ -25,20 +20,20 @@ lets Erlenmeyer's router decide what runs:
 require __DIR__ . '/../vendor/autoload.php';
 
 $app = new App();
-// ... routes ...
+// ... rotas ...
 $app->run();
 ```
 
-Static assets (CSS, JS, images) should be served directly by the web server from a public
-directory — never routed through PHP. See [`Response::withFile()`](../reference/Response.md)
-for gated downloads that *do* need to go through PHP.
+Arquivos estáticos (CSS, JS, imagens) devem ser entregues direto pelo servidor web, a partir de uma
+pasta pública, nunca pelo PHP. Para downloads com controle de acesso, veja
+[`Response::withFile()`](../reference/Response.md).
 
 ---
 
 ## Apache
 
-Use `mod_rewrite` to send everything except real files to `index.php`. This is the same
-`.htaccess` from [Getting Started](../getting-started.md#recommended-htaccess):
+Use o `mod_rewrite` para mandar tudo o que não for arquivo real para o `index.php`. Este é o
+`.htaccess` para colocar na pasta pública:
 
 ```apache
 RewriteEngine On
@@ -48,26 +43,26 @@ Options +FollowSymLinks
 
 Header always unset X-Powered-By
 
-# Allow access to static files
+# Libera arquivos estáticos
 RewriteRule ^(assets|public)/.* - [L]
 
-# Block direct access to PHP files except index.php
+# Bloqueia acesso direto a PHP, menos o index.php
 RewriteCond %{REQUEST_URI} !/index\.php$ [NC]
 RewriteCond %{REQUEST_URI} \.php$ [NC]
 RewriteRule ^ - [R=404,L]
 
-# Redirect everything else to index.php
+# Manda todo o resto para o index.php
 RewriteRule ^ index.php [L]
 ```
 
-`.htaccess` files are convenient but read on every request. For a production VirtualHost,
-move the same rules into `<Directory>` and set `AllowOverride None` for a small speed win.
+O `.htaccess` é prático, mas é lido em toda requisição. Em um VirtualHost de produção, mova as
+mesmas regras para `<Directory>` e use `AllowOverride None`.
 
 ---
 
 ## Nginx
 
-Nginx doesn't execute PHP itself — it proxies to PHP-FPM over FastCGI. A typical block:
+O Nginx não executa PHP: ele repassa ao PHP-FPM por FastCGI. Um bloco típico:
 
 ```nginx
 server {
@@ -87,22 +82,21 @@ server {
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
     }
 
-    # Deny access to dotfiles (.env, .git, etc.)
+    # Nega acesso a arquivos ocultos (.env, .git, etc.)
     location ~ /\. {
         deny all;
     }
 }
 ```
 
-If Nginx terminates TLS in front of PHP-FPM, add `fastcgi_param HTTPS on;` inside the PHP
-block — otherwise `Request::isSecure()` sees plain HTTP and returns `false`.
+Se o Nginx terminar o TLS na frente do PHP-FPM, acrescente `fastcgi_param HTTPS on;` no bloco PHP.
+Sem isso, `Request::isSecure()` enxerga HTTP e devolve `false`.
 
 ---
 
 ## Caddy
 
-Caddy's automatic HTTPS and one-line PHP integration make it the least config for a small
-deployment:
+O HTTPS automático e a integração em uma linha fazem do Caddy a opção com menos configuração:
 
 ```caddyfile
 example.com {
@@ -112,17 +106,15 @@ example.com {
 }
 ```
 
-`php_fastcgi` already routes non-file requests to `index.php` and sets `HTTPS` correctly —
-no extra rewrite rules needed.
+O `php_fastcgi` já direciona o que não é arquivo para o `index.php` e define o `HTTPS`
+corretamente.
 
 ---
 
 ## Traefik
 
-Traefik is a reverse proxy and router, not a PHP runtime — it sits in front of Nginx, Caddy,
-or a PHP-FPM-backed container and forwards matching requests to it. It's most common in
-Docker/Kubernetes setups. A Docker Compose example routing a domain to a PHP app container
-(itself running Caddy or Nginx internally):
+O Traefik é um proxy reverso, não um runtime PHP: fica na frente de um Nginx, Caddy ou contêiner
+PHP-FPM. Um exemplo com Docker Compose:
 
 ```yaml
 services:
@@ -146,56 +138,48 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
 ```
 
-Because Traefik terminates TLS and forwards plain HTTP to your app container, treat it the
-same as any reverse proxy for the two points below.
+Como o Traefik termina o TLS e repassa HTTP puro, trate-o como qualquer proxy reverso nos dois
+pontos abaixo.
 
 ---
 
-## Behind a Reverse Proxy: Trusted IPs and HTTPS Detection
+## Atrás de um proxy reverso: IP e HTTPS {#behind-a-reverse-proxy-trusted-ips-and-https-detection}
 
-Whenever Erlenmeyer runs behind Nginx-as-proxy, Traefik, a load balancer, or any setup where
-something else sits between the client and PHP, two things need explicit configuration:
-
-**Client IP.** By default `Request::getIp()` returns `REMOTE_ADDR`, which behind a proxy is
-the *proxy's* IP, not the visitor's. Tell Erlenmeyer to trust that proxy so it reads the real
-client IP from `X-Forwarded-For` instead:
+**IP do cliente.** Por padrão `Request::getIp()` devolve `REMOTE_ADDR`, que atrás de um proxy é o
+IP do *proxy*. Informe que o proxy é confiável para o IP real ser lido do `X-Forwarded-For`:
 
 ```php
-$app->setTrustedProxies(['172.18.0.1']); // your proxy/load balancer's IP
+$app->setTrustedProxies(['172.18.0.1']); // IP do seu proxy ou balanceador
 ```
 
-Never trust a proxy IP you don't control — see [Concepts → Requests](../concepts/requests.md#getting-client-info)
-for why.
+Nunca confie em um IP que você não controla. Veja
+[Requisições](../concepts/requests.md#behind-a-proxy).
 
-**HTTPS detection.** `Request::isSecure()` checks `$_SERVER['HTTPS']` and
-`$_SERVER['SERVER_PORT']` — neither of which reflects reality when TLS is terminated by the
-proxy and forwarded to PHP over plain HTTP. Caddy's `php_fastcgi` sets these correctly for
-you; with Nginx or a custom FastCGI setup behind a TLS-terminating proxy, set
-`fastcgi_param HTTPS on;` (or the equivalent for your setup) so `isSecure()` reports
-correctly.
+**Detecção de HTTPS.** `Request::isSecure()` confere `$_SERVER['HTTPS']` e
+`$_SERVER['SERVER_PORT']`, que não refletem a realidade quando o TLS termina no proxy. O
+`php_fastcgi` do Caddy define isso corretamente; no Nginx ou em FastCGI próprio, use
+`fastcgi_param HTTPS on;`.
 
 ---
 
-## Production Checklist
+## Lista de conferência de produção
 
-- Install dependencies without dev packages and with an optimized autoloader:
+- Instale sem dependências de desenvolvimento e com o autoloader otimizado:
   ```bash
   composer install --no-dev --optimize-autoloader
   ```
-- Enable OPcache in `php.ini` (`opcache.enable=1`) — Erlenmeyer has no build step, so OPcache
-  is what keeps repeated `require`/autoload parsing cheap.
-- Set `display_errors = Off` in `php.ini`. Erlenmeyer's default exception handler already
-  returns a generic 500 page instead of leaking `getMessage()` to the client, but PHP-level
-  errors that happen before your application runs still respect `display_errors`.
-- Never call `$app->setDebug()` in production.
-- Make sure the session save path (`session.save_path`) is writable by the PHP process user.
-- Point your web server's document root at `public/`, not the project root, so `vendor/`,
-  `.env`, and `composer.json` are never served directly.
+- Ative o OPcache no `php.ini` (`opcache.enable=1`).
+- Defina `display_errors = Off`. O tratador padrão já devolve uma página 500 genérica, mas erros
+  que acontecem antes de a aplicação rodar obedecem ao `display_errors`.
+- Nunca chame `$app->setDebug()` em produção.
+- Garanta que o usuário do PHP pode escrever no `session.save_path`.
+- Aponte a raiz do servidor para `public/`, para `vendor/`, `.env` e `composer.json` nunca serem
+  entregues.
 
 ---
 
-## See Also
+## Veja também
 
-- [Getting Started](../getting-started.md) — local development setup
-- [Concepts → Requests](../concepts/requests.md) — client IP and trusted proxies in depth
-- [Reference → App](../reference/App.md) — `setTrustedProxies()`
+- [Instalação](../installation.md)
+- [Segurança](security.md)
+- [Referência do App](../reference/App.md)

@@ -1,232 +1,84 @@
-# Handling CORS and Authentication
+# CORS e autenticação
 
-!!! note "Tradução em andamento"
-    Esta página ainda não foi traduzida para pt-BR e está exibindo o conteúdo original em inglês. [Ajude a traduzir](https://github.com/AdaiasMagdiel/Erlenmeyer).
+## CORS
 
+O navegador impede o JavaScript de uma origem (`https://app.exemplo.com`) de ler respostas de
+outra (`https://api.exemplo.com`), a menos que a API permita. Você só precisa de CORS nesse caso.
+Não é autenticação: programas que não são navegadores ignoram.
 
-Erlenmeyer makes it easy to handle **CORS (Cross-Origin Resource Sharing)**  
-and **authentication** through **global middleware** — giving you full control  
-over access, headers, and user data at a single entry point.
-
----
-
-## 🧩 Why Global Middleware?
-
-A **global middleware** in Erlenmeyer runs **before all routes**, even if a route  
-has not been explicitly registered.
-
-This means you can:
-
-- Respond to **`OPTIONS` preflight requests** automatically (perfect for CORS).
-- Inject **authenticated user data** into `$params` before any route handler executes.
-
-That’s what makes Erlenmeyer’s middleware system both flexible and powerful.
-
----
-
-## ⚙️ Enabling CORS with Global Middleware
-
-Let’s start with **CORS** — Cross-Origin Resource Sharing.
-
-Browsers send an `OPTIONS` request automatically to check whether  
-the target domain allows the main request.
-
-With a **global middleware**, you can intercept _every_ request — including `OPTIONS` —  
-and handle CORS headers without registering separate routes.
-
-### Example
+Em requisições com corpo JSON ou header `Authorization`, o navegador manda antes um `OPTIONS`, o
+*preflight*. Um middleware global o responde, porque o middleware global também roda em caminhos
+sem rota `OPTIONS`:
 
 ```php
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
-
-$app->addMiddleware(function (Request $req, Response $res, callable $next, stdClass $params): void {
-    // Apply CORS headers to every request
+$app->addMiddleware(function ($req, $res, $next, $params) {
     $res->setCORS([
-        'origin' => '*',
-        'methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        'origin' => ['https://app.exemplo.com', 'http://localhost:5173'],
+        'methods' => ['GET', 'POST', 'PUT', 'DELETE'],
         'headers' => ['Content-Type', 'Authorization'],
-        'credentials' => false,
-        'max_age' => 86400, // cache preflight response for 1 day
-    ]);
-
-    // Handle preflight requests automatically
-    if ($req->getMethod() === 'OPTIONS') {
-        $res->setStatusCode(204)->send();
-        return;
-    }
-
-    // Continue to next middleware or route
-    $next($req, $res, $params);
-});
-```
-
-### ✅ Key Advantages
-
-- Works even if no route is defined for `OPTIONS`.
-- Runs before assets, 404, or any route handler.
-- Keeps your route definitions clean and focused.
-
----
-
-## 🔒 Authentication Middleware
-
-Now, let’s handle **authentication**.
-
-You can use another global middleware (or combine both in one)
-to check for a token, validate it, and inject a user object into `$params`.
-
-That way, every route automatically receives the current authenticated user.
-
-### Example: Bearer Token Auth
-
-```php
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
-
-$app->addMiddleware(function (Request $req, Response $res, callable $next, stdClass $params): void {
-    $authHeader = $req->getHeader('Authorization');
-
-    if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
-        $res->withJson(['error' => 'Missing or invalid Authorization header'])
-            ->setStatusCode(401)
-            ->send();
-        return;
-    }
-
-    $token = substr($authHeader, 7);
-
-    // Simulate token validation (replace with your logic)
-    $user = match ($token) {
-        'secret123' => (object) ['id' => 1, 'name' => 'Alice'],
-        'admin456'  => (object) ['id' => 2, 'name' => 'Bob', 'role' => 'admin'],
-        default     => null,
-    };
-
-    if (!$user) {
-        $res->withJson(['error' => 'Unauthorized'])
-            ->setStatusCode(401)
-            ->send();
-        return;
-    }
-
-    // Inject the user into route parameters
-    $params->user = $user;
-
-    // Continue with the request
-    $next($req, $res, $params);
-});
-```
-
-Now every route can access the authenticated user via `$params->user`.
-
----
-
-## 🧱 Example: Protected Routes
-
-```php
-use AdaiasMagdiel\Erlenmeyer\Request;
-use AdaiasMagdiel\Erlenmeyer\Response;
-
-$app->get('/profile', function (Request $req, Response $res, stdClass $params): Response {
-    if (empty($params->user)) {
-        return $res->withJson(['error' => 'Not authenticated'])->setStatusCode(401);
-    }
-
-    return $res->withJson([
-        'id' => $params->user->id,
-        'name' => $params->user->name,
-    ]);
-});
-```
-
-This route will only respond successfully if `$params->user` was
-injected by your authentication middleware.
-
----
-
-## 🧩 Combining CORS and Auth
-
-You can easily combine both middlewares — order matters!
-
-1. The **CORS middleware** should run first (to handle preflight and headers).
-2. The **auth middleware** should run second (to check tokens only for valid requests).
-
-### Example
-
-```php
-// 1️⃣ CORS middleware
-$app->addMiddleware(function (Request $req, Response $res, callable $next, stdClass $params): void {
-    $res->setCORS([
-        'origin' => '*',
-        'methods' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-        'headers' => ['Content-Type', 'Authorization'],
-    ]);
+        'max_age' => 86400,
+    ], $req->getHeader('Origin'));
 
     if ($req->getMethod() === 'OPTIONS') {
-        $res->setStatusCode(204)->send();
+        $res->setStatusCode(204);
         return;
     }
 
-    $next($req, $res, $params);
-});
-
-// 2️⃣ Auth middleware
-$app->addMiddleware(function (Request $req, Response $res, callable $next, stdClass $params): void {
-    $authHeader = $req->getHeader('Authorization');
-
-    if (!$authHeader) {
-        $res->withJson(['error' => 'Unauthorized'])->setStatusCode(401)->send();
-        return;
-    }
-
-    $params->user = (object) ['id' => 1, 'name' => 'ExampleUser']; // Example
     $next($req, $res, $params);
 });
 ```
 
-This ensures that all responses have proper CORS headers
-and that authenticated routes can safely access `$params->user`.
+`'origin' => '*'` libera qualquer site. Serve para dados públicos, e o navegador recusa essa opção
+junto com `'credentials' => true`, necessária só se o navegador precisar mandar cookies.
 
----
+!!! warning
+    Um [fallback handler](../concepts/routing.md#unknown-paths) pula o middleware global, então
+    deixaria os preflights sem resposta.
 
-## 🧪 Testing with ErlenClient
+## Como autenticar
 
-You can simulate preflight and authenticated requests easily:
+| Cliente                                 | Use                                         |
+| --------------------------------------- | ------------------------------------------- |
+| Páginas geradas pela sua aplicação      | [Sessões](../concepts/sessions.md) e tokens CSRF |
+| Scripts, aplicativos, outros servidores | Um token no header `Authorization`          |
+
+## Autenticação por token
+
+Grave só o hash de cada token, para um banco vazado não vazar o acesso:
 
 ```php
-use AdaiasMagdiel\Erlenmeyer\Testing\ErlenClient;
+$exigeToken = function ($req, $res, $next, $params) use ($db) {
+    if (!preg_match('/^Bearer (\S+)$/', $req->getHeader('Authorization') ?? '', $achado)) {
+        $res->setHeader('WWW-Authenticate', 'Bearer')->withError(401, 'Token ausente');
+        return;
+    }
 
-$client = new ErlenClient($app);
+    $consulta = $db->prepare('SELECT id, name FROM users WHERE token_hash = ?');
+    $consulta->execute([hash('sha256', $achado[1])]);
+    $usuario = $consulta->fetch(PDO::FETCH_ASSOC);
 
-// Test CORS preflight
-$response = $client->options('/profile');
-echo $response->getStatusCode(); // 204
+    if (!$usuario) {
+        $res->withError(401, 'Token inválido');
+        return;
+    }
 
-// Test authenticated GET
-$response = $client->get('/profile', [
-    'headers' => ['Authorization' => 'Bearer secret123']
-]);
-echo $response->getBody();
+    $params->usuario = $usuario;
+    $next($req, $res, $params);
+};
+
+$app->get('/eu', fn($req, $res, $params) => $res->withJson($params->usuario), [$exigeToken]);
 ```
 
-Output:
+Crie tokens com `bin2hex(random_bytes(32))` e mostre cada um uma única vez. Registre o middleware
+de CORS como global e a autenticação por rota ou grupo, para os preflights, que não levam token,
+não serem recusados.
 
-```json
-{
-  "id": 1,
-  "name": "Alice"
-}
-```
+O **Apache** pode descartar o header `Authorization`. Se acontecer, acrescente `CGIPassAuth On` à
+configuração.
 
----
+Para JWT, adicione uma biblioteca mantida, como `firebase/php-jwt`, e confira dentro do mesmo tipo
+de middleware.
 
-## 🚀 Summary
+## Veja também
 
-| Concept                  | Description                                         |
-| ------------------------ | --------------------------------------------------- |
-| **Global middleware**    | Runs before all routes, even unregistered ones      |
-| **CORS handling**        | Handles OPTIONS and adds CORS headers automatically |
-| **Auth middleware**      | Validates tokens and injects `$params->user`        |
-| **Combined middlewares** | Handle cross-origin and authentication together     |
-| **Testable**             | Works perfectly with `ErlenClient`                  |
+[Middleware](../concepts/middleware.md) · [Segurança](security.md)

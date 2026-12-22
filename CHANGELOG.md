@@ -2,6 +2,16 @@
 
 A record of all notable changes to **Erlenmeyer**.
 
+## [Unreleased]
+
+### 🐛 **Bug Fixes**
+
+- `withTemplate()` no longer ignores template variables named `level`, `data` or `templatePath`.
+
+### 📚 **Documentation**
+
+- Reorganized into installation, quickstart, a tutorial built on a tested application (`examples/notes`), topics, guides and an API reference, in English and Portuguese.
+
 ## [7.0.0] – 2026-12-22
 
 ### ⚠️ **BREAKING CHANGES**
