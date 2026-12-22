@@ -1758,7 +1758,7 @@ for manual request handling and testing.</p>
 <hr />
 <h3 id="getmethod-string"><code>getMethod(): string</code><a class="headerlink" href="#getmethod-string" title="Permanent link">&para;</a></h3>
 <p>Returns the HTTP request method.<br />
-Supports <code>_method</code> override via POST or <code>X-HTTP-Method-Override</code> header.</p>
+Supports <code>_method</code> override via POST or <code>X-HTTP-Method-Override</code> header, limited to <code>PUT</code>, <code>PATCH</code> and <code>DELETE</code>.</p>
 <p><strong>Returns:</strong> <code>string</code> – HTTP method (e.g., <code>GET</code>, <code>POST</code>, <code>PUT</code>, etc.).</p>
 <hr />
 <h3 id="geturi-string"><code>getUri(): string</code><a class="headerlink" href="#geturi-string" title="Permanent link">&para;</a></h3>
