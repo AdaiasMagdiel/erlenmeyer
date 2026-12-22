@@ -159,7 +159,7 @@ class Request
      */
     private function initUri(): void
     {
-        $this->uri = filter_var($this->server['REQUEST_URI'] ?? '/', FILTER_SANITIZE_URL) ?? '/';
+        $this->uri = (string) ($this->server['REQUEST_URI'] ?? '/');
         if (($pos = strpos($this->uri, '?')) !== false) {
             $this->uri = substr($this->uri, 0, $pos);
         }

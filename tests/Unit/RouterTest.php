@@ -100,3 +100,53 @@ test('router matches dynamic route with dynamic first segment', function () {
     expect($match)->not->toBeNull()
         ->and($match['params']->type)->toBe('products');
 });
+
+test('router params accept any character but a slash, already decoded', function (string $uri, string $expected) {
+    $router = new Router();
+    $router->add('GET', '/users/[id]', fn() => null);
+
+    expect($router->match('GET', $uri)['params']->id)->toBe($expected);
+})->with([
+    ['/users/a@b.com', 'a@b.com'],
+    ['/users/jo%C3%A3o', 'joão'],
+    ['/users/a%20b', 'a b'],
+    ['/users/..%2F..%2Fetc', '..%2F..%2Fetc'],
+]);
+
+test('router supports placeholders inside a segment', function () {
+    $router = new Router();
+    $router->add('GET', '/file-[id].[ext]', fn() => null);
+    $params = $router->match('GET', '/file-7.pdf')['params'];
+
+    expect($params->id)->toBe('7')
+        ->and($params->ext)->toBe('pdf')
+        ->and($router->match('GET', '/file-d'))->toBeNull()
+        ->and($router->match('GET', '/file-7Xpdf'))->toBeNull();
+});
+
+test('router matches accented routes requested percent-encoded', function () {
+    $router = new Router();
+    $router->add('GET', '/ação', fn() => null);
+    $router->add('GET', '/ação/[id]', fn() => null);
+
+    expect($router->match('GET', '/a%C3%A7%C3%A3o'))->not->toBeNull()
+        ->and($router->match('GET', '/a%C3%A7%C3%A3o/1'))->not->toBeNull();
+});
+
+test('router rejects a null byte', function () {
+    $router = new Router();
+    $router->add('GET', '/users/[id]', fn() => null);
+
+    expect($router->match('GET', '/users/a%00'))->toBeNull();
+});
+
+test('router answers HEAD with the GET route unless HEAD has its own', function () {
+    $router = new Router();
+    $router->add('GET', '/a', fn() => 'get');
+    $router->add('GET', '/b/[id]', fn() => 'get');
+    $router->add('HEAD', '/a', fn() => 'head');
+
+    expect($router->match('HEAD', '/a')['handler']())->toBe('head')
+        ->and($router->match('HEAD', '/b/1')['handler']())->toBe('get')
+        ->and($router->match('HEAD', '/c'))->toBeNull();
+});

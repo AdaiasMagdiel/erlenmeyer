@@ -10,8 +10,6 @@ class Router
     private array $routes = [];
     private array $staticRoutes = [];
     private array $redirects = [];
-    private string $routePattern = '/\/\[[a-zA-Z0-9\.\-_]+\]/';
-    private string $paramPattern = '/([a-zA-Z0-9\.\-_]+)';
 
     public function add(string $method, string $route, callable $action, array $middlewares = []): void
     {
@@ -23,7 +21,7 @@ class Router
         preg_match_all('/\[([a-zA-Z0-9\.\-_]+)\]/', $route, $matches);
         $paramNames = $matches[1] ?? [];
 
-        $normalizedRoute = strlen($route) > 1 ? rtrim($route, '/') : $route;
+        $normalizedRoute = $this->normalizePath($route);
 
         if (empty($paramNames)) {
             $this->staticRoutes[$method][$normalizedRoute] = [
@@ -31,7 +29,7 @@ class Router
                 'middlewares' => $middlewares,
             ];
         } else {
-            $formattedRoute = $this->parseRoute($route);
+            $formattedRoute = $this->parseRoute($normalizedRoute);
             $parts = explode('/', ltrim($normalizedRoute, '/'));
             $prefix = str_contains($parts[0], '[') ? '' : $parts[0];
             $this->routes[$method][$prefix][$formattedRoute] = [
@@ -44,7 +42,7 @@ class Router
 
     public function redirect(string $from, string $to, bool $permanent = false): void
     {
-        $from = strlen($from) > 1 ? rtrim($from, '/') : $from;
+        $from = $this->normalizePath($from);
 
         $this->redirects[$from] = [
             'to' => $to,
@@ -59,7 +57,12 @@ class Router
      */
     public function match(string $method, string $uri): ?array
     {
-        $normalizedUri = strlen($uri) > 1 ? rtrim($uri, '/') : $uri;
+        $normalizedUri = $this->normalizePath($uri);
+
+        // A null byte has no legitimate use in a path.
+        if (str_contains($normalizedUri, "\0")) {
+            return null;
+        }
 
         // Check Redirects — O(1) direct lookup
         if (isset($this->redirects[$normalizedUri])) {
@@ -71,6 +74,13 @@ class Router
             ];
         }
 
+        // A GET route also answers HEAD, unless HEAD has a route of its own.
+        return $this->matchRoute($method, $normalizedUri)
+            ?? ($method === 'HEAD' ? $this->matchRoute('GET', $normalizedUri) : null);
+    }
+
+    private function matchRoute(string $method, string $normalizedUri): ?array
+    {
         // Check Static Routes — O(1) direct lookup
         if (isset($this->staticRoutes[$method][$normalizedUri])) {
             $data = $this->staticRoutes[$method][$normalizedUri];
@@ -115,11 +125,30 @@ class Router
         return null;
     }
 
+    /**
+     * Decodes each path segment, so routes are compared as they were written.
+     * An encoded slash stays encoded: it must never create a new segment.
+     */
+    private function normalizePath(string $path): string
+    {
+        $segments = array_map(
+            fn(string $segment) => str_replace('/', '%2F', rawurldecode($segment)),
+            explode('/', $path)
+        );
+        $path = implode('/', $segments);
+
+        return strlen($path) > 1 ? rtrim($path, '/') : $path;
+    }
+
     private function parseRoute(string $route): string
     {
-        $route = strlen($route) > 1 ? rtrim($route, '/') : $route;
-        $route = preg_replace($this->routePattern, $this->paramPattern, $route);
-        $route = str_replace('/', '\/', $route);
-        return "/^{$route}$/";
+        // Odd positions hold the [param] placeholders, even ones the literal text.
+        $parts = preg_split('/(\[[a-zA-Z0-9\.\-_]+\])/', $route, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $pattern = '';
+        foreach ($parts as $i => $part) {
+            $pattern .= $i % 2 ? '([^\/]+)' : preg_quote($part, '#');
+        }
+
+        return "#^{$pattern}$#D";
     }
 }
