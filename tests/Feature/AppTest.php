@@ -154,6 +154,7 @@ test('app handles route with and without trailing slash consistently', function 
 
 test('app sanitizes default error output', function () {
     $app = new App();
+    $app->setDebug();
     $app->get('/unsafe', function () {
         throw new Exception('<script>alert("XSS")</script>');
     });

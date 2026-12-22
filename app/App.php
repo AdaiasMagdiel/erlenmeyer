@@ -19,6 +19,9 @@ class App
 	private Router $router;
 	private ExceptionHandler $exceptionHandler;
 
+	/** @var bool Whether error pages include the error message. */
+	private bool $debug = false;
+
 	/** @var array List of global middlewares applied to all routes. */
 	private array $globalMiddlewares = [];
 
@@ -48,9 +51,16 @@ class App
 
 		// Default Exception Handler (Safe against XSS)
 		$this->setExceptionHandler(Throwable::class, function (Request $req, Response $res, Throwable $e) {
-			$msg = htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+			error_log((string) $e);
+
+			// Part of a response already reached the client: nothing left to replace.
+			if ($res->isSent() || headers_sent()) return;
+
+			$detail = $this->debug
+				? '<p>Error: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+				: '';
 			$res->setStatusCode(500)
-				->withHtml("<h1>500 Internal Server Error</h1><p>Error: {$msg}</p>")
+				->withHtml("<h1>500 Internal Server Error</h1>{$detail}")
 				->send();
 		});
 	}
@@ -58,6 +68,14 @@ class App
 	// -------------------------------------------------------------------------
 	// Configuration & Registration Methods
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Shows error messages on the default error pages. For local development only.
+	 */
+	public function setDebug(bool $debug = true): void
+	{
+		$this->debug = $debug;
+	}
 
 	public function setTrustedProxies(array $ips): void
 	{
@@ -202,16 +220,20 @@ class App
 			if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
 				if (ob_get_length()) ob_clean();
 
-				http_response_code(500);
+				if (!headers_sent()) http_response_code(500);
 
 				$isJson = (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'))
 					|| (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
 
 				if ($isJson) {
-					header('Content-Type: application/json; charset=UTF-8');
-					echo json_encode(['error' => true, 'message' => 'Fatal Error']);
+					if (!headers_sent()) header('Content-Type: application/json; charset=UTF-8');
+					$message = $this->debug ? $error['message'] : 'Fatal Error';
+					echo json_encode(['error' => true, 'message' => $message], JSON_INVALID_UTF8_SUBSTITUTE);
 				} else {
-					echo "<h1>Fatal Error</h1>";
+					$detail = $this->debug
+						? '<p>' . htmlspecialchars($error['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+						: '';
+					echo "<h1>Fatal Error</h1>{$detail}";
 				}
 			}
 		});
@@ -221,7 +243,13 @@ class App
 			$response = new Response();
 			$res = $this->handle($request, $response);
 			if ($res && !$res->isSent()) {
-				$res->send();
+				if (headers_sent()) {
+					// The handler streamed output itself; status and headers can no
+					// longer change, so only the body is left to deliver.
+					echo $res->getBody();
+				} else {
+					$res->send();
+				}
 			}
 		} catch (Throwable $e) {
 			$this->handleException($e, new Request(), new Response());
@@ -261,14 +289,22 @@ class App
 	private function handleException(Throwable $e, Request $req, Response $res): void
 	{
 		$handler = $this->exceptionHandler->getHandler($e);
-		if ($handler) {
-			$handler($req, $res, $e);
-			if (!$res->isSent()) $res->send();
-		} else {
-			// Ultimate fallback if no handler is registered even for Throwable
-			http_response_code(500);
-			echo "Unexpected error.";
+
+		try {
+			if ($handler) {
+				$handler($req, $res, $e);
+				if (!$res->isSent() && !headers_sent()) $res->send();
+				return;
+			}
+		} catch (Throwable $failure) {
+			// The error handler itself failed: keep both errors in the log.
+			error_log((string) $failure);
 		}
+
+		// Ultimate fallback: no handler, or the handler could not answer.
+		error_log((string) $e);
+		if (!headers_sent()) http_response_code(500);
+		echo "Unexpected error.";
 	}
 
 	private function handleFallbackOrNotFound(Request $req, Response $res): void

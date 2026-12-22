@@ -72,7 +72,7 @@ test('request handles forwarded IP when proxy is trusted', function () {
         'HTTP_X_FORWARDED_FOR' => '10.0.0.5, 192.168.1.1',
     ]);
     Request::setTrustedProxies([]);
-    expect($request->getIp())->toBe('10.0.0.5');
+    expect($request->getIp())->toBe('192.168.1.1');
 });
 
 test('request ignores X-Forwarded-For when proxy is not trusted', function () {
@@ -315,4 +315,18 @@ test('request method override accepts only PUT, PATCH and DELETE', function (str
     ['HEAD', 'POST'],
     ['OPTIONS', 'POST'],
     ['FOO', 'POST'],
+]);
+
+test('request ip skips addresses the client can forge in X-Forwarded-For', function (string $forwarded, string $expected) {
+    Request::setTrustedProxies(['10.0.0.1', '10.0.0.2']);
+
+    $request = new Request(['REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => $forwarded], [], []);
+    Request::setTrustedProxies([]);
+
+    expect($request->getIp())->toBe($expected);
+})->with([
+    'forged entry' => ['1.2.3.4, 9.9.9.9', '9.9.9.9'],
+    'two proxies' => ['9.9.9.9, 10.0.0.2', '9.9.9.9'],
+    'only proxies' => ['10.0.0.2', '10.0.0.2'],
+    'invalid entry' => ['1.2.3.4, garbage', '10.0.0.1'],
 ]);

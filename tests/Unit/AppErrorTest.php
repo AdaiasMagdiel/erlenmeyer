@@ -51,6 +51,7 @@ test('app run does not throw for silenced, unreported or deprecation errors', fu
 
 test('app handle catches exceptions thrown during routing matching', function () {
     $app = new App();
+    $app->setDebug();
     $app->get('/', function () {
         throw new Exception("Route Logic Fail");
     });

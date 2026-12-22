@@ -43,3 +43,6 @@ function something()
 {
     // ..
 }
+
+// Errors logged on purpose by the framework would otherwise clutter the test output.
+ini_set('error_log', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null');

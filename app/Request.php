@@ -294,14 +294,19 @@ class Request
             && !empty(self::$trustedProxies)
             && in_array($remoteAddr, self::$trustedProxies, true)
         ) {
-            // The leftmost entry is the originating client; each proxy in the
-            // chain appends its own address to the right as it forwards the
-            // request. Only the immediate connecting peer (REMOTE_ADDR) is
-            // verified as trusted, so we take that leftmost entry as-is.
+            // Each proxy appends the address it received the request from, so
+            // only the right end of the list is reliable: anything further left
+            // may have been written by the client. Walk back from the right and
+            // stop at the first address that is not one of our proxies.
             $ips = array_map('trim', explode(',', $this->server['HTTP_X_FORWARDED_FOR']));
-            $valid = filter_var($ips[0], FILTER_VALIDATE_IP);
-            if ($valid) {
-                $this->ip = $valid;
+            foreach (array_reverse($ips) as $candidate) {
+                if (!filter_var($candidate, FILTER_VALIDATE_IP)) {
+                    break;
+                }
+                $this->ip = $candidate;
+                if (!in_array($candidate, self::$trustedProxies, true)) {
+                    break;
+                }
             }
         }
 
