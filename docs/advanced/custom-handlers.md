@@ -44,8 +44,9 @@ By default, Erlenmeyer defines a generic 500 handler:
 
 ```php
 $app->setExceptionHandler(Throwable::class, function ($req, $res, $e) {
+    error_log((string) $e);
     $res->setStatusCode(500)
-        ->withHtml("<h1>500 Internal Server Error</h1><p>Error: {$e->getMessage()}</p>")
+        ->withHtml("<h1>500 Internal Server Error</h1>")
         ->send();
 });
 ```

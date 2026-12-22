@@ -102,10 +102,10 @@ $res->setHeader('X-Powered-By', 'Erlenmeyer')
 Or multiple at once:
 
 ```php
-$res->setHeaders([
-    'Cache-Control' => 'no-store',
-    'X-Frame-Options' => 'DENY',
-])->withText('Secure')->send();
+$res->setHeader('Cache-Control', 'no-store')
+    ->setHeader('X-Frame-Options', 'DENY')
+    ->withText('Secure')
+    ->send();
 ```
 
 ---
@@ -136,8 +136,7 @@ This produces a JSON body like:
 
 ```json
 {
-  "error": "Not found",
-  "status": 404
+  "error": "Not found"
 }
 ```
 
@@ -150,17 +149,14 @@ and sets both `Content-Type: application/json` and HTTP 404.
 You can add cookies easily:
 
 ```php
-$res->setCookie('session', 'abc123', [
-    'path' => '/',
-    'httponly' => true,
-    'secure' => true,
-]);
+$res->withCookie('session', 'abc123', secure: true, httpOnly: true);
 ```
 
 And clear them:
 
 ```php
-$res->clearCookie('session');
+// A date in the past removes the cookie
+$res->withCookie('session', '', expire: 1);
 ```
 
 ---
@@ -220,11 +216,10 @@ Body:
 | `withJson($data)`               | Sends JSON payload    |
 | `withFile($path)`               | Streams a file        |
 | `setHeader($key, $value)`       | Sets a single header  |
-| `setHeaders(array $headers)`    | Sets multiple headers |
 | `setStatusCode($code)`          | Sets HTTP status      |
 | `redirect($url, $code = 302)`   | Redirects the request |
 | `withError($code, $message)`    | Sends a JSON error    |
-| `setCookie()` / `clearCookie()` | Manage cookies        |
+| `withCookie($name, $value)`     | Adds a cookie         |
 
 ---
 

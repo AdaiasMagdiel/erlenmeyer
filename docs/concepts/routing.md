@@ -22,7 +22,7 @@ Under the hood, routes are stored internally as regular expressions, allowing Er
 
 ## Dynamic parameters
 
-Parameters are enclosed in square brackets `[]`, and are automatically converted into named regex groups:
+Parameters are enclosed in square brackets `[]`, and match any characters up to the next `/`. Values arrive already URL-decoded:
 
 ```php
 $app->get('/users/[id]', function ($req, $res, $params) {
@@ -40,8 +40,18 @@ $app->get('/posts/[year]/[slug]', fn($req, $res, $p)
 Internally, `/users/[id]` becomes:
 
 ```
-/^\/users\/([a-zA-Z0-9\.\-_]+)$/
+#^/users/([^\/]+)$#D
 ```
+
+Parameters can also be part of a segment, as in `/files/report-[year].pdf`. Everything outside
+the brackets is matched literally. An encoded slash (`%2F`) stays encoded, so a parameter never
+contains `/`.
+
+!!! warning "Validate parameters"
+    A parameter is user input and may contain any other character, including spaces, `<` and `..`.
+    Validate it for your use, and escape it before printing it as HTML.
+
+A `GET` route also answers `HEAD` requests, unless you register a `HEAD` route for the same path.
 
 ---
 

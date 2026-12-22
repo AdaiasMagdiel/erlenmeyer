@@ -35,6 +35,13 @@ and registers default 404 and 500 handlers. Takes no parameters.
 
 ## Public Methods
 
+### `setDebug(bool $debug = true): void`
+
+Shows the error message on the default 500 and fatal error pages. It is off by default, and the
+details only go to PHP's error log. Turn it on for local development only.
+
+---
+
 ### `setTrustedProxies(array $ips): void`
 
 Sets the list of proxy IPs trusted to set `X-Forwarded-For`. When the immediate connecting

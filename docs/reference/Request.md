@@ -220,7 +220,7 @@ Returns an uploaded file’s metadata by key (and index for multiple uploads).
 
 Returns the detected client IP address. Defaults to `REMOTE_ADDR`. If `REMOTE_ADDR` is in
 the list configured via [`setTrustedProxies()`](#settrustedproxiesarray-ips-void), the IP
-is instead read from the leftmost address in `X-Forwarded-For`. With no trusted proxies
+is instead the rightmost address in `X-Forwarded-For` that is not a trusted proxy. With no trusted proxies
 configured, `X-Forwarded-For` is never consulted — this prevents a client from spoofing its
 IP simply by sending that header.
 

@@ -18,8 +18,10 @@ By default, Erlenmeyer catches all uncaught exceptions and displays a simple HTM
 
 ```html
 <h1>500 Internal Server Error</h1>
-<p>Error: [message]</p>
 ```
+
+The exception is written to PHP's error log. The message is not shown to the client; during local
+development, call `$app->setDebug()` to see it on the page.
 
 If no route matches the request, the framework automatically runs the **404 handler** —
 which is also customizable.

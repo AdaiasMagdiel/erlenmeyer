@@ -131,10 +131,10 @@ allowed to set that header:
 $app->setTrustedProxies(['10.0.0.1']); // your proxy's IP
 ```
 
-Once `REMOTE_ADDR` matches an entry in that list, `getIp()` reads the client IP from the
-leftmost address in `X-Forwarded-For` (the originating client, per the standard proxy chain
-convention) instead of `REMOTE_ADDR`. With no trusted proxies configured (the default),
-`X-Forwarded-For` is ignored entirely.
+Once `REMOTE_ADDR` matches an entry in that list, `getIp()` reads `X-Forwarded-For` from right to
+left, skipping your trusted proxies, and returns the first other address. Anything further left may
+have been written by the client. If requests pass through more than one proxy, list all of them.
+With no trusted proxies configured (the default), `X-Forwarded-For` is ignored entirely.
 
 See [Guides → Deploying to Production](../guides/deployment.md#behind-a-reverse-proxy-trusted-ips-and-https-detection)
 for the Nginx/Traefik/Caddy setups where this actually comes up.

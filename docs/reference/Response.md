@@ -325,7 +325,7 @@ Sends a file as a downloadable attachment.
 
 ---
 
-### `setCORS(array $options): self`
+### `setCORS(array $options, ?string $requestOrigin = null): self`
 
 Configures **Cross-Origin Resource Sharing (CORS)** headers.
 
@@ -338,6 +338,10 @@ Configures **Cross-Origin Resource Sharing (CORS)** headers.
 | `headers`     | `string \| string[]` | Allowed request headers.      |
 | `credentials` | `bool`               | Whether to allow credentials. |
 | `max_age`     | `int`                | Cache duration (in seconds).  |
+
+When `origin` is a list, the response carries the caller's origin if it is in the list, plus
+`Vary: Origin`. The caller's origin comes from `$requestOrigin`, or from the `Origin` header PHP
+received. Pass `$req->getHeader('Origin')` when testing with `ErlenClient`.
 
 **Returns:** `self`  
 **Throws:** `RuntimeException` – If the response has already been sent.

@@ -186,7 +186,8 @@ correctly.
   is what keeps repeated `require`/autoload parsing cheap.
 - Set `display_errors = Off` in `php.ini`. Erlenmeyer's default exception handler already
   returns a generic 500 page instead of leaking `getMessage()` to the client, but PHP-level
-  fatal errors before that handler runs still respect `display_errors`.
+  errors that happen before your application runs still respect `display_errors`.
+- Never call `$app->setDebug()` in production.
 - Make sure the session save path (`session.save_path`) is writable by the PHP process user.
 - Point your web server's document root at `public/`, not the project root, so `vendor/`,
   `.env`, and `composer.json` are never served directly.

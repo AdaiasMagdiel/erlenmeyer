@@ -132,6 +132,8 @@ Set up redirects:
 $app->redirect('/old', '/new', false); // Temporary redirect (302)
 ```
 
+Route parameters match any characters except `/` and arrive URL-decoded, so validate them before use.
+
 ## Middlewares
 
 Add global middlewares:
@@ -163,7 +165,8 @@ Set exception handlers:
 
 ```php
 $app->setExceptionHandler(\Exception::class, function (Request $req, Response $res, \Exception $e) {
-    $res->setStatusCode(500)->withHtml('Error: ' . $e->getMessage())->send();
+    error_log((string) $e);
+    $res->setStatusCode(500)->withHtml('Something went wrong')->send();
 });
 ```
 
@@ -272,6 +275,7 @@ Erlenmeyer is licensed under the GPLv3. See the [LICENSE](LICENSE) and the [COPY
 | Method                                                                            | Description                              |
 | --------------------------------------------------------------------------------- | ---------------------------------------- |
 | `__construct()`                                                                    | Initializes the application.             |
+| `setDebug(bool $debug = true)`                                                     | Shows error messages on error pages. For development only. |
 | `setTrustedProxies(array $ips)`                                                    | Sets the list of trusted proxy IPs used to resolve `X-Forwarded-For`. |
 | `group(string $prefix, callable $callback, array $middlewares = [])`              | Groups routes under a shared prefix and middlewares. |
 | `route(string $method, string $route, callable $action, array $middlewares = [])` | Registers a route for an HTTP method.    |
@@ -341,4 +345,4 @@ Erlenmeyer is licensed under the GPLv3. See the [LICENSE](LICENSE) and the [COPY
 | `clear(): self`                                                                                                                                        | Clears the response body and headers. |
 | `withError(int $statusCode, string $message = '', ?callable $logger = null): self`                                                                     | Sets an error response.               |
 | `withFile(string $filePath): self`                                                                                                                     | Sets the response to send a file.     |
-| `setCORS(array $options): self`                                                                                                                        | Configures CORS headers.              |
+| `setCORS(array $options, ?string $requestOrigin = null): self`                                                                                                                        | Configures CORS headers.              |

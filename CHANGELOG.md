@@ -2,11 +2,37 @@
 
 A record of all notable changes to **Erlenmeyer**.
 
-## [Unreleased]
+## [7.0.0] – 2026-12-22
 
 ### ⚠️ **BREAKING CHANGES**
 
 - `App` no longer calls `session_start()` in its constructor. The session now starts on the first call to a `Session` method, so requests that never use it get no session cookie and hold no session lock. If your code reads or writes `$_SESSION` directly, switch to the `Session` class or call `session_start()` yourself. Call `Session` before echoing output, since a session cannot start after the headers are sent.
+- The default 500 and fatal error pages no longer show the error message. It goes to PHP's error log. Call `$app->setDebug()` to show it during development.
+- Route parameters now match any characters except `/`, and arrive URL-decoded. If you relied on a 404 to reject unusual values, validate them in the handler, and escape them before printing. Text outside `[param]` is matched literally, so regular expressions written in a route no longer work.
+- `Request::getUri()` returns the path as received; it is no longer passed through `FILTER_SANITIZE_URL`.
+- `GET` routes now answer `HEAD` requests.
+- With trusted proxies, `Request::getIp()` returns the rightmost address in `X-Forwarded-For` that is not a trusted proxy. List every proxy in the chain.
+- `setCORS()` with a list of origins sends back only the caller's origin, instead of all of them joined by commas.
+- Cookie values are encoded with `rawurlencode()`.
+- `Session::set()` rejects numeric keys, which PHP silently failed to save.
+
+### 🛡️ **Security Improvements**
+
+- A client can no longer forge its IP through `X-Forwarded-For` behind a proxy that appends to the header.
+- Exception messages are no longer exposed to clients by default.
+
+### 🐛 **Bug Fixes**
+
+- Placeholders work inside a segment (`/file-[id]`), and accented routes match.
+- An error raised after output was sent, or inside an exception handler, no longer causes an uncaught fatal error.
+- A template that throws no longer leaves half a page before the error page.
+- Cookie values with spaces are read back correctly.
+- `getFile()` returns `null` for an index that does not exist, and a request body of `0` is no longer dropped.
+- Exception handlers registered for an interface are now used.
+
+### 📚 **Documentation**
+
+- Removed references to `setCookie()`, `clearCookie()` and `setHeaders()`, which do not exist.
 
 ## [6.0.4] – 2026-12-22
 

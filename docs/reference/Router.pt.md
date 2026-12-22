@@ -26,8 +26,6 @@ Route definitions registered via `$app->get()`, `$app->post()`, etc. are delegat
 | ---------------- | ---------- | ----------------- | ------------------------------------------------ |
 | `$routes`        | private    | `array`           | Registered routes, grouped by HTTP method.       |
 | `$redirects`     | private    | `array`           | Registered redirect rules.                       |
-| `$routePattern`  | private    | `string`          | Regex to detect dynamic parameters in routes.    |
-| `$paramPattern`  | private    | `string`          | Replacement pattern for parameter capture groups.|
 
 ---
 
@@ -48,7 +46,7 @@ Registers a route handler for a given HTTP method and route pattern.
 | Parameter      | Type       | Description                                                        |
 | -------------- | ---------- | ------------------------------------------------------------------ |
 | `$method`      | `string`   | HTTP method (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `OPTIONS`, `HEAD`). Case-insensitive. |
-| `$route`       | `string`   | Route pattern. Supports dynamic segments using `[param]` syntax.   |
+| `$route`       | `string`   | Route pattern. `[param]` matches any characters except `/`. |
 | `$action`      | `callable` | Handler `(Request $req, Response $res, stdClass $params): void`.   |
 | `$middlewares` | `array`    | Optional list of middlewares specific to this route.               |
 
