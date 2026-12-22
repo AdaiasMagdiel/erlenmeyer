@@ -1,6 +1,7 @@
 <?php
 
 use AdaiasMagdiel\Erlenmeyer\App;
+use AdaiasMagdiel\Erlenmeyer\Csrf;
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/helpers.php';
@@ -11,7 +12,7 @@ return function (string $databasePath): App {
     $db = connect($databasePath);
 
     $app = new App();
-    $app->addMiddleware(csrfProtection());
+    $app->addMiddleware(Csrf::middleware());
 
     (require __DIR__ . '/auth.php')($app, $db);
     (require __DIR__ . '/notes.php')($app, $db);

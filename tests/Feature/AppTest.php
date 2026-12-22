@@ -233,7 +233,7 @@ test('app match() registers route for specific methods only', function () {
     $client = new ErlenClient($app);
     expect($client->get('/multi')->getBody())->toBe('match: GET');
     expect($client->post('/multi')->getBody())->toBe('match: POST');
-    expect($client->put('/multi')->getStatusCode())->toBe(404);
+    expect($client->put('/multi')->getStatusCode())->toBe(405);
 });
 
 // -------------------------------------------------------------------------

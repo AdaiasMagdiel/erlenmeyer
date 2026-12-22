@@ -1,5 +1,6 @@
 <?php
 
+use AdaiasMagdiel\Erlenmeyer\Csrf;
 use AdaiasMagdiel\Erlenmeyer\Session;
 use AdaiasMagdiel\Erlenmeyer\Testing\ErlenClient;
 
@@ -11,7 +12,7 @@ beforeEach(function () {
     $app = require dirname(__DIR__, 2) . '/examples/notes/src/app.php';
     $this->client = new ErlenClient($app(':memory:'));
     $this->post = fn(string $uri, array $data = []) => $this->client->post($uri, [
-        'form_params' => $data + ['csrf' => csrfToken()],
+        'form_params' => $data + ['_csrf' => Csrf::token()],
     ]);
     $this->signIn = function (string $email) {
         ($this->post)('/register', ['email' => $email, 'password' => 'long-enough']);

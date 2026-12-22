@@ -31,6 +31,11 @@ class ErlenClient
     private bool $showOutput = false;
 
     /**
+     * @var array<string, string> Cookies received, sent back like a browser would.
+     */
+    private array $cookies = [];
+
+    /**
      * Creates a new ErlenClient instance.
      *
      * @param App $app The application instance to handle requests.
@@ -79,6 +84,41 @@ class ErlenClient
     {
         $this->defaultHeaders = [];
         return $this;
+    }
+
+    /**
+     * The cookies the client currently holds.
+     *
+     * @return array<string, string>
+     */
+    public function getCookieJar(): array
+    {
+        return $this->cookies;
+    }
+
+    /**
+     * Forgets every cookie.
+     */
+    public function clearCookies(): self
+    {
+        $this->cookies = [];
+        return $this;
+    }
+
+    private function storeCookies(Response $response): void
+    {
+        foreach ($response->getCookies() as $cookie) {
+            [$pair, $attributes] = explode(';', $cookie, 2) + [1 => ''];
+            [$name, $value] = explode('=', $pair, 2) + [1 => ''];
+            $name = rawurldecode($name);
+
+            if (preg_match('/Expires=([^;]+)/', $attributes, $match) && strtotime($match[1]) < time()) {
+                unset($this->cookies[$name]);
+                continue;
+            }
+
+            $this->cookies[$name] = rawurldecode($value);
+        }
     }
 
     // ------------------------------------------------------------
@@ -157,6 +197,10 @@ class ErlenClient
             'REMOTE_ADDR' => '127.0.0.1', // Ensure IP is present
         ];
 
+        // Applications read cookies from $_COOKIE, so it is set for this request only.
+        $previousCookies = $_COOKIE;
+        $_COOKIE = array_merge($_COOKIE, $this->cookies, $options['cookies'] ?? []);
+
         // Merge headers with defaults and convert to $_SERVER format
         $headers = array_merge($this->defaultHeaders, $options['headers'] ?? []);
         foreach ($headers as $name => $value) {
@@ -217,6 +261,17 @@ class ErlenClient
             ob_start();
         }
 
+        // Warnings become exceptions, as under App::run(). The exception is a
+        // test script that already printed something: that is not the app's fault.
+        // Test runners lower error_reporting, which would hide warnings.
+        $previousLevel = error_reporting(E_ALL);
+        set_error_handler(function (int $severity, string $message, string $file, int $line): bool {
+            if (str_contains($message, 'headers have already been sent') || str_contains($message, 'headers already sent')) {
+                return false;
+            }
+            return App::handleError($severity, $message, $file, $line);
+        });
+
         try {
             // Process the request through the App
             $result = $this->app->handle($request, $response);
@@ -227,8 +282,14 @@ class ErlenClient
                 $result->send();
             }
 
+            $this->storeCookies($result);
+
             return $result;
         } finally {
+            restore_error_handler();
+            error_reporting($previousLevel);
+            $_COOKIE = $previousCookies;
+
             // Clean the buffer. We discard the output unless showOutput is true,
             // because the test should assert against the $result object, not stdout.
             if (!$this->showOutput) {

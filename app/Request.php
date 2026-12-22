@@ -250,6 +250,12 @@ class Request
         $this->rawBody = $body === false || $body === '' ? null : $body;
     }
 
+    /** "application/json" and structured types such as "application/vnd.api+json". */
+    private static function isJsonType(string $contentType): bool
+    {
+        return preg_match('#^application/(?:[\w.\-]+\+)?json\s*(?:;|$)#i', $contentType) === 1;
+    }
+
     /**
      * Lazily initializes JSON data from the request body.
      */
@@ -263,7 +269,7 @@ class Request
         $this->jsonError = null;
 
         $contentType = $this->getHeader('Content-Type') ?? '';
-        if (stripos($contentType, 'application/json') === 0 && $this->rawBody !== null) {
+        if (self::isJsonType($contentType) && $this->rawBody !== null) {
             $this->jsonData = json_decode($this->rawBody, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $this->jsonError = json_last_error_msg();
@@ -429,7 +435,7 @@ class Request
         $contentType = $this->getHeader('Content-Type') ?? '';
 
         if (!$ignoreContentType) {
-            if (stripos($contentType, 'application/json') !== 0) {
+            if (!self::isJsonType($contentType)) {
                 throw new RuntimeException("Invalid Content-Type: expected application/json, got {$contentType}");
             }
             if ($this->jsonError) {
@@ -543,6 +549,13 @@ class Request
      */
     public function isSecure(): bool
     {
+        // A trusted proxy that ends TLS says which protocol the visitor used.
+        $forwarded = $this->server['HTTP_X_FORWARDED_PROTO'] ?? null;
+        if ($forwarded !== null && in_array($this->server['REMOTE_ADDR'] ?? null, self::$trustedProxies, true)) {
+            $protocols = explode(',', $forwarded);
+            return strtolower(trim(end($protocols))) === 'https';
+        }
+
         return (!empty($this->server['HTTPS']) && $this->server['HTTPS'] !== 'off')
             || (($this->server['SERVER_PORT'] ?? null) == 443);
     }

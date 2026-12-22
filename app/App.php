@@ -34,6 +34,9 @@ class App
 	/** @var Closure Default 404 handler. */
 	private Closure $notFoundHandler;
 
+	/** @var Closure Handler for a path that exists only for other methods. */
+	private Closure $methodNotAllowedHandler;
+
 	/** @var Closure|null Custom fallback handler. */
 	private ?Closure $fallbackHandler = null;
 
@@ -47,6 +50,10 @@ class App
 			$res->setStatusCode(404)
 				->withHtml("<h1>404 Not Found</h1><p>Requested URI: " . htmlspecialchars($req->getUri()) . "</p>")
 				->send();
+		});
+
+		$this->set405Handler(function (Request $req, Response $res) {
+			$res->setStatusCode(405)->withHtml('<h1>405 Method Not Allowed</h1>')->send();
 		});
 
 		// Default Exception Handler (Safe against XSS)
@@ -90,6 +97,15 @@ class App
 	public function set404Handler(callable $action): void
 	{
 		$this->notFoundHandler = Closure::fromCallable($action);
+	}
+
+	/**
+	 * Called when the path has routes, but none for the request method.
+	 * The Allow header is already set.
+	 */
+	public function set405Handler(callable $action): void
+	{
+		$this->methodNotAllowedHandler = Closure::fromCallable($action);
 	}
 
 	public function setFallbackHandler(callable $action): void
@@ -204,16 +220,7 @@ class App
 
 	public function run(): void
 	{
-		set_error_handler(function ($severity, $message, $file, $line) {
-			// Returning false hands the error back to PHP. This covers errors
-			// silenced with @ or excluded by error_reporting, and deprecations,
-			// which are notices about future versions and not failures.
-			if (!(error_reporting() & $severity) || ($severity & (E_DEPRECATED | E_USER_DEPRECATED))) {
-				return false;
-			}
-
-			throw new ErrorException($message, 500, $severity, $file, $line);
-		});
+		set_error_handler([self::class, 'handleError']);
 
 		register_shutdown_function(function () {
 			$error = error_get_last();
@@ -256,6 +263,23 @@ class App
 		} finally {
 			restore_error_handler();
 		}
+	}
+
+	/**
+	 * The error handler active during run(), and during ErlenClient requests.
+	 *
+	 * @internal
+	 */
+	public static function handleError(int $severity, string $message, string $file, int $line): bool
+	{
+		// Returning false hands the error back to PHP. This covers errors
+		// silenced with @ or excluded by error_reporting, and deprecations,
+		// which are notices about future versions and not failures.
+		if (!(error_reporting() & $severity) || ($severity & (E_DEPRECATED | E_USER_DEPRECATED))) {
+			return false;
+		}
+
+		throw new ErrorException($message, 500, $severity, $file, $line);
 	}
 
 	public function handle(Request $req, Response $res): Response
@@ -312,7 +336,16 @@ class App
 		if ($this->fallbackHandler) {
 			($this->fallbackHandler)($req, $res, new stdClass());
 		} else {
-			$handler = $this->applyMiddlewares($this->notFoundHandler, $this->globalMiddlewares);
+			$allowed = $this->router->allowedMethods($req->getUri());
+			if ($allowed) {
+				$res->setStatusCode(405)->setHeader('Allow', implode(', ', $allowed));
+			}
+
+			// Global middleware still runs, so CORS preflights keep being answered.
+			$handler = $this->applyMiddlewares(
+				$allowed ? $this->methodNotAllowedHandler : $this->notFoundHandler,
+				$this->globalMiddlewares
+			);
 			$handler($req, $res, new stdClass());
 		}
 	}

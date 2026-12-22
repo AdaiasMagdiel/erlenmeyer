@@ -122,3 +122,28 @@ test('session flash accepts "0" as a key', function () {
 
     expect(Session::getFlash('0'))->toBe('flash zero');
 });
+
+test('a session key named flash does not collide with flash messages', function () {
+    Session::set('flash', 'mine');
+    Session::flash('notice', 'x');
+
+    expect(Session::get('flash'))->toBe('mine')
+        ->and(Session::getFlash('notice'))->toBe('x');
+});
+
+test('the session cookie is HttpOnly and SameSite by default', function () {
+    Session::close();
+    Session::get('anything');
+
+    expect(session_get_cookie_params())->toMatchArray(['httponly' => true, 'samesite' => 'Lax']);
+});
+
+test('destroy erases the data and changes the ID', function () {
+    Session::set('user', 'ada');
+    $id = session_id();
+
+    Session::destroy();
+
+    expect(Session::has('user'))->toBeFalse()
+        ->and(session_id())->not->toBe($id);
+});

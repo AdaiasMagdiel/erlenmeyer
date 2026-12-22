@@ -347,3 +347,30 @@ test('request keeps a body that is just "0"', function () {
 
     expect($request->getRawBody())->toBe('0');
 });
+
+test('structured JSON content types are accepted', function (string $type, bool $accepted) {
+    $request = new Request(['REQUEST_METHOD' => 'POST', 'CONTENT_TYPE' => $type], [], [], [], 'php://memory', '{"a":1}');
+
+    $accepted
+        ? expect($request->getJson())->toBe(['a' => 1])
+        : expect(fn() => $request->getJson())->toThrow(RuntimeException::class);
+})->with([
+    ['application/vnd.api+json', true],
+    ['application/problem+json; charset=utf-8', true],
+    ['application/jsonp', false],
+    ['text/json-like', false],
+]);
+
+test('isSecure trusts X-Forwarded-Proto only from a trusted proxy', function () {
+    $server = ['REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_PROTO' => 'https'];
+
+    $untrusted = (new Request($server))->isSecure();
+    Request::setTrustedProxies(['10.0.0.1']);
+    $trusted = (new Request($server))->isSecure();
+    $plain = (new Request(['HTTP_X_FORWARDED_PROTO' => 'http', 'HTTPS' => 'on'] + $server))->isSecure();
+    Request::setTrustedProxies([]);
+
+    expect($untrusted)->toBeFalse()
+        ->and($trusted)->toBeTrue()
+        ->and($plain)->toBeFalse();
+});

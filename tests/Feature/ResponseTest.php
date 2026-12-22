@@ -357,3 +357,41 @@ test('template variables can use any name', function () {
 
     expect($response->getBody())->toBe('a,b,c');
 });
+
+test('cookies accept SameSite', function () {
+    $cookies = (new Response())
+        ->withCookie('a', '1', sameSite: 'lax')
+        ->withCookie('b', '2', secure: true, sameSite: 'None')
+        ->getCookies();
+
+    expect($cookies[0])->toEndWith('; SameSite=Lax')
+        ->and($cookies[1])->toContain('; Secure')->toEndWith('; SameSite=None')
+        ->and(fn() => (new Response())->withCookie('a', '1', sameSite: 'other'))->toThrow(InvalidArgumentException::class)
+        ->and(fn() => (new Response())->withCookie('a', '1', sameSite: 'None'))->toThrow(InvalidArgumentException::class);
+});
+
+test('header names are matched regardless of case', function () {
+    $response = (new Response())->setHeader('content-type', 'a/b')->withJson([1]);
+
+    expect(array_keys($response->getHeaders()))->toBe(['Content-Type'])
+        ->and($response->setHeader('CONTENT-TYPE', 'c/d')->getContentType())->toBe('c/d')
+        ->and($response->removeHeader('content-type')->getHeaders())->toBe([]);
+});
+
+test('CORS never sends credentials together with a wildcard origin', function () {
+    $log = ini_set('error_log', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null');
+    $headers = (new Response())->setCORS(['origin' => '*', 'credentials' => true])->getHeaders();
+    ini_set('error_log', $log);
+
+    expect($headers)->toHaveKey('Access-Control-Allow-Origin')
+        ->not->toHaveKey('Access-Control-Allow-Credentials');
+});
+
+test('download names with accents and quotes are encoded', function () {
+    $file = sys_get_temp_dir() . "/relat\u{00F3}rio.txt";
+    file_put_contents($file, 'x');
+    $header = (new Response())->withFile($file)->getHeaders()['Content-Disposition'];
+    unlink($file);
+
+    expect($header)->toBe("attachment; filename=\"relat__rio.txt\"; filename*=UTF-8''relat%C3%B3rio.txt");
+});

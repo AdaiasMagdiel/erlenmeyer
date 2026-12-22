@@ -9,7 +9,7 @@
 <body>
     <?php if ($userId): ?>
         <form method="post" action="/logout">
-            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+            <?= \AdaiasMagdiel\Erlenmeyer\Csrf::field() ?>
             <button>Sign out</button>
         </form>
     <?php endif ?>

@@ -13,6 +13,9 @@ use InvalidArgumentException;
  */
 class Session
 {
+    /** Where flash messages live, out of the way of the application's own keys. */
+    private const FLASH = '_erlen_flash';
+
     /**
      * Ensures that a session is started before performing operations.
      *
@@ -24,7 +27,16 @@ class Session
     private static function ensureSessionStarted(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+            // Safe defaults for the session cookie. A stricter setting of your own
+            // is kept; to opt out, call session_start() before using this class.
+            $options = [];
+            if (!ini_get('session.cookie_httponly')) {
+                $options['cookie_httponly'] = 1;
+            }
+            if (!ini_get('session.cookie_samesite')) {
+                $options['cookie_samesite'] = 'Lax';
+            }
+            session_start($options);
         }
     }
 
@@ -121,6 +133,17 @@ class Session
     }
 
     /**
+     * Erases all session data and gives the visitor a new ID, to sign out.
+     * The new, empty session can still carry a flash message.
+     */
+    public static function destroy(): void
+    {
+        self::ensureSessionStarted();
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
+
+    /**
      * Sets a flash message available for the next request only.
      *
      * Flash messages are automatically removed after being retrieved.
@@ -137,7 +160,7 @@ class Session
         }
 
         self::ensureSessionStarted();
-        $_SESSION['flash'][$key] = $value;
+        $_SESSION[self::FLASH][$key] = $value;
     }
 
     /**
@@ -151,12 +174,12 @@ class Session
     {
         self::ensureSessionStarted();
 
-        if (isset($_SESSION['flash'][$key])) {
-            $value = $_SESSION['flash'][$key];
-            unset($_SESSION['flash'][$key]);
+        if (isset($_SESSION[self::FLASH][$key])) {
+            $value = $_SESSION[self::FLASH][$key];
+            unset($_SESSION[self::FLASH][$key]);
 
-            if (empty($_SESSION['flash'])) {
-                unset($_SESSION['flash']);
+            if (empty($_SESSION[self::FLASH])) {
+                unset($_SESSION[self::FLASH]);
             }
 
             return $value;
@@ -174,6 +197,6 @@ class Session
     public static function hasFlash(string $key): bool
     {
         self::ensureSessionStarted();
-        return isset($_SESSION['flash'][$key]);
+        return isset($_SESSION[self::FLASH][$key]);
     }
 }

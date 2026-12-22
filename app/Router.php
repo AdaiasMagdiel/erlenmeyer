@@ -79,6 +79,19 @@ class Router
             ?? ($method === 'HEAD' ? $this->matchRoute('GET', $normalizedUri) : null);
     }
 
+    /**
+     * Methods that have a route for this path, to tell 405 apart from 404.
+     *
+     * @return string[]
+     */
+    public function allowedMethods(string $uri): array
+    {
+        return array_values(array_filter(
+            ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+            fn(string $method) => $this->match($method, $uri) !== null
+        ));
+    }
+
     private function matchRoute(string $method, string $normalizedUri): ?array
     {
         // Check Static Routes — O(1) direct lookup

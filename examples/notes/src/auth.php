@@ -1,6 +1,7 @@
 <?php
 
 use AdaiasMagdiel\Erlenmeyer\App;
+use AdaiasMagdiel\Erlenmeyer\Csrf;
 use AdaiasMagdiel\Erlenmeyer\Request;
 use AdaiasMagdiel\Erlenmeyer\Response;
 use AdaiasMagdiel\Erlenmeyer\Session;
@@ -44,13 +45,13 @@ return function (App $app, PDO $db): void {
         }
 
         Session::regenerate(); // a new ID after signing in prevents session fixation
+        Csrf::regenerate();
         Session::set('user_id', $user['id']);
         return $res->redirect('/');
     });
 
     $app->post('/logout', function (Request $req, Response $res) {
-        Session::remove('user_id');
-        Session::regenerate();
+        Session::destroy(); // also discards the CSRF token
         return $res->redirect('/login');
     });
 };

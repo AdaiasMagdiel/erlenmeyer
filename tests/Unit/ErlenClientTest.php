@@ -135,3 +135,36 @@ test('client request() with query option appends query params', function () {
     $response = $this->client->request('GET', '/search', ['query' => ['q' => 'world']]);
     expect($response->getBody())->toBe('world');
 });
+
+test('client keeps cookies between requests and drops expired ones', function () {
+    $app = new App();
+    $app->get('/set', fn($req, $res) => $res->withCookie('theme', 'dark blue'));
+    $app->get('/read', fn($req, $res) => $res->withText($_COOKIE['theme'] ?? 'none'));
+    $app->get('/unset', fn($req, $res) => $res->withCookie('theme', '', 1));
+    $client = new ErlenClient($app);
+    $before = $_COOKIE;
+
+    $client->get('/set');
+    $kept = $client->get('/read')->getBody();
+    $client->get('/unset');
+
+    expect($kept)->toBe('dark blue')
+        ->and($client->get('/read')->getBody())->toBe('none')
+        ->and($client->getCookieJar())->toBe([])
+        ->and($_COOKIE)->toBe($before);
+});
+
+test('client turns warnings into errors, like a real server', function () {
+    $app = new App();
+    $app->setDebug();
+    $app->get('/warn', function ($req, $res) {
+        $data = [];
+        $res->withText($data['missing']);
+    });
+    $log = ini_set('error_log', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null');
+    $response = (new ErlenClient($app))->get('/warn');
+    ini_set('error_log', $log);
+
+    expect($response->getStatusCode())->toBe(500)
+        ->and($response->getBody())->toContain('missing');
+});

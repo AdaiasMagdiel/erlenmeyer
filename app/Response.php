@@ -129,7 +129,13 @@ class Response
         if ($this->isSent) {
             throw new RuntimeException("Cannot set headers after the response has been sent.");
         }
+        // Header names are case-insensitive: replace, never duplicate.
+        $this->forgetHeader($name);
         $this->headers[$name] = trim($value);
+
+        if (strcasecmp($name, 'Content-Type') === 0) {
+            $this->contentType = trim($value);
+        }
         return $this;
     }
 
@@ -145,8 +151,17 @@ class Response
         if ($this->isSent) {
             throw new RuntimeException("Cannot remove headers after the response has been sent.");
         }
-        unset($this->headers[$name]);
+        $this->forgetHeader($name);
         return $this;
+    }
+
+    private function forgetHeader(string $name): void
+    {
+        foreach (array_keys($this->headers) as $existing) {
+            if (strcasecmp((string) $existing, $name) === 0) {
+                unset($this->headers[$existing]);
+            }
+        }
     }
 
     /**
@@ -314,6 +329,7 @@ class Response
      * @param string $domain Cookie domain scope.
      * @param bool $secure Whether the cookie should only be transmitted over HTTPS.
      * @param bool $httpOnly Whether the cookie should be inaccessible to client-side scripts.
+     * @param string|null $sameSite "Lax", "Strict" or "None"; null leaves it to the browser.
      * @return self
      */
     public function withCookie(
@@ -323,7 +339,8 @@ class Response
         string $path = '/',
         string $domain = '',
         bool $secure = false,
-        bool $httpOnly = true
+        bool $httpOnly = true,
+        ?string $sameSite = null
     ): self {
         if ($this->isSent) {
             throw new RuntimeException("Cannot set cookies after the response has been sent.");
@@ -345,6 +362,17 @@ class Response
         }
         if ($httpOnly) {
             $cookie .= '; HttpOnly';
+        }
+
+        if ($sameSite !== null) {
+            $sameSite = ucfirst(strtolower($sameSite));
+            if (!in_array($sameSite, ['Lax', 'Strict', 'None'], true)) {
+                throw new InvalidArgumentException("SameSite must be Lax, Strict or None.");
+            }
+            if ($sameSite === 'None' && !$secure) {
+                throw new InvalidArgumentException("SameSite=None requires a secure cookie.");
+            }
+            $cookie .= '; SameSite=' . $sameSite;
         }
 
         $this->cookies[] = $cookie;
@@ -459,7 +487,15 @@ class Response
         if (!is_readable($filePath)) {
             throw new RuntimeException("File not readable: $filePath");
         }
-        $this->setHeader('Content-Disposition', 'attachment; filename="' . basename($filePath) . '"');
+        // Not basename(): it can drop accented characters, depending on the locale.
+        $name = preg_replace('#^.*[/\\\\]#', '', $filePath);
+        $ascii = preg_replace('/[^\x20-\x7E]|["\\\\]/', '_', $name);
+        $disposition = 'attachment; filename="' . $ascii . '"';
+        if ($ascii !== $name) {
+            // RFC 6266: the real name, for every current browser.
+            $disposition .= "; filename*=UTF-8''" . rawurlencode($name);
+        }
+        $this->setHeader('Content-Disposition', $disposition);
         $this->setContentType($this->detectMimeType($filePath));
         $this->setBody(file_get_contents($filePath));
         return $this;
@@ -503,7 +539,7 @@ class Response
                 }
 
                 // The answer depends on the caller: caches must not share it.
-                $vary = array_filter(array_map('trim', explode(',', $this->headers['Vary'] ?? '')));
+                $vary = array_filter(array_map('trim', explode(',', array_change_key_case($this->headers)['vary'] ?? '')));
                 if (!in_array('Origin', $vary, true)) {
                     $this->setHeader('Vary', implode(', ', [...$vary, 'Origin']));
                 }
@@ -521,7 +557,12 @@ class Response
         }
 
         if (!empty($options['credentials'])) {
-            $this->setHeader('Access-Control-Allow-Credentials', 'true');
+            if ((array_change_key_case($this->headers)['access-control-allow-origin'] ?? null) === '*') {
+                // Browsers refuse this pair, and echoing any caller would be unsafe.
+                error_log("CORS: 'credentials' needs a list of origins, not '*'. Header not sent.");
+            } else {
+                $this->setHeader('Access-Control-Allow-Credentials', 'true');
+            }
         }
 
         if (isset($options['max_age'])) {
