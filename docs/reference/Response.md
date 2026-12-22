@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Responses](../concepts/responses.md) · [Templates](../concepts/templates.md)
+
 ## Overview
 
 The `Response` class encapsulates HTTP response handling for Erlenmeyer applications.  
@@ -294,7 +297,7 @@ Clears all headers and body while keeping the current status code.
 
 ---
 
-### `withError(int $statusCode, string $message = '', ?callable $logger = null): self`
+### `withError(int $statusCode, string $message = '', bool $json = true, ?callable $logger = null): self`
 
 Creates an error response with optional logging.
 
@@ -304,6 +307,7 @@ Creates an error response with optional logging.
 | ------------- | ----------- | -------------------------------------------------------- |
 | `$statusCode` | `int`       | HTTP status code.                                        |
 | `$message`    | `string`    | Optional error message.                                  |
+| `$json`       | `bool`      | JSON body (default) or plain text.                       |
 | `$logger`     | `?callable` | Optional logger function `(int $code, string $message)`. |
 
 **Returns:** `self`
@@ -345,6 +349,18 @@ received. Pass `$req->getHeader('Origin')` when testing with `ErlenClient`.
 
 **Returns:** `self`  
 **Throws:** `RuntimeException` – If the response has already been sent.
+
+---
+
+### `getCookies(): array`
+
+Returns the `Set-Cookie` values added so far.
+
+---
+
+### `getJson(): ?array`
+
+Decodes the body as JSON, or returns `null`. Useful in tests.
 
 ---
 

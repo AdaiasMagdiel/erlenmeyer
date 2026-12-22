@@ -4,6 +4,7 @@
 /mkdocs.yml                   export-ignore
 
 # Tests and development tools
+/examples                     export-ignore
 /tests                        export-ignore
 /phpunit.xml                  export-ignore
 /phpstan.neon                 export-ignore

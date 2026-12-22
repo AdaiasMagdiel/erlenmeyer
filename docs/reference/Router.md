@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Routing](../concepts/routing.md)
+
 ## Overview
 
 The `Router` class handles **route registration and matching** independently from the `App` class.

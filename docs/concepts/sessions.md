@@ -1,225 +1,88 @@
 # Sessions
 
-Erlenmeyer provides a simple, static `Session` class for working with **PHP sessions**  
-in a clean and expressive way — no need to deal with `$_SESSION` directly.
-
-It supports regular session data and one-time **flash messages**,  
-making it ideal for login states, form feedback, or transient notifications.
-
----
-
-## 🧩 Overview
-
-The `Session` class wraps PHP's native session API and ensures that a session is  
-always started automatically when needed.
-
-You can store, retrieve, check, and remove session data with clear, predictable methods.
-
-Example:
+A session keeps data about one visitor between requests: who is signed in, a cart, a message to
+show after a redirect. `Session` is a thin layer over PHP's native sessions.
 
 ```php
 use AdaiasMagdiel\Erlenmeyer\Session;
 
-// Store user data
 Session::set('user_id', 42);
-
-// Retrieve it later
-$userId = Session::get('user_id');
-
-// Check existence
-if (Session::has('user_id')) {
-    echo "User logged in";
-}
+Session::get('user_id');             // 42
+Session::get('theme', 'light');      // default when absent
+Session::has('user_id');             // true
+Session::remove('user_id');
 ```
 
----
+The session starts on the first call to this class, so requests that never use it get no cookie.
+Make that first call before any output: a session cannot start after headers are sent.
 
-## ⚙️ Starting a Session
+Keys cannot be numbers, because PHP does not save them.
 
-You don't need to call `session_start()` manually —
-Erlenmeyer does this automatically whenever you interact with `Session`.
+## Flash messages
 
-If a session isn't active yet, it's started transparently.
-
----
-
-## 🧱 Basic API
-
-### Storing and Retrieving Values
+A message that survives until it is read once, typically across a redirect:
 
 ```php
-Session::set('theme', 'dark');
-
-echo Session::get('theme');        // "dark"
-echo Session::get('language', 'en'); // default fallback: "en"
-```
-
-### Checking and Removing
-
-```php
-if (Session::has('theme')) {
-    Session::remove('theme');
-}
-```
-
----
-
-## ⚡ Flash Messages
-
-Flash messages are temporary session values that stay until they are read **once**.
-
-They're perfect for redirect-based workflows — for example, after a form submission.
-
-```php
-// On form submission
-Session::flash('success', 'User created successfully!');
-return $res->redirect("/login");
-```
-
-```php
-// On the redirected page
-$message = Session::getFlash('success');
-
-if ($message) {
-    echo "<p class='alert alert-success'>{$message}</p>";
-}
-```
-
-The message is automatically removed after being retrieved.
-
----
-
-## 🧠 How It Works
-
-- Flash messages are stored internally under the `$_SESSION['flash']` array.
-- When you call `getFlash()`, the item is returned and immediately removed.
-- If the flash container becomes empty, it's cleared completely.
-
-Example:
-
-```php
-Session::flash('notice', 'Settings saved!');
-echo Session::getFlash('notice'); // Displays and removes the message
-echo Session::getFlash('notice'); // null
-```
-
----
-
-## 🧩 Complete API Reference
-
-| Method                                              | Description                                   |
-| --------------------------------------------------- | --------------------------------------------- |
-| `Session::set($key, $value)`                        | Stores a value in the session                 |
-| `Session::get($key, $default = null)`               | Retrieves a value or default                  |
-| `Session::has($key)`                                | Checks if a key exists                        |
-| `Session::remove($key)`                             | Removes a key from the session                |
-| `Session::regenerate($deleteOldSession = true)`     | Regenerates the session ID                    |
-| `Session::close()`                                  | Releases the session lock                     |
-| `Session::flash($key, $value)`                      | Sets a temporary one-request message          |
-| `Session::getFlash($key, $default = null)`          | Retrieves and removes a flash message         |
-| `Session::hasFlash($key)`                           | Checks if a flash message exists              |
-
----
-
-## 🧩 Example: Login System
-
-```php
-$app->post('/login', function ($req, $res) {
-    $user = authenticate($req->getFormDataParam('email'), $req->getFormDataParam('password'));
-
-    if (!$user) {
-        Session::flash('error', 'Invalid credentials');
-        return $res->redirect('/login');
-    }
-
-    Session::set('user', $user['id']);
-    return $res->redirect('/dashboard');
+$app->post('/profile', function ($req, $res) {
+    Session::flash('message', 'Profile saved');
+    $res->redirect('/profile');
 });
 
-$app->get('/dashboard', function ($req, $res) {
-    if (!Session::has('user')) {
-        return $res->redirect('/login');
-    }
-
-    $res->withHtml('<h1>Welcome to your dashboard</h1>')->send();
+$app->get('/profile', function ($req, $res) {
+    $message = Session::getFlash('message', '');   // removed now
+    $res->withText($message);
 });
 ```
 
-This demonstrates how you can combine sessions and flash messages
-to manage authentication in just a few lines.
+`hasFlash()` checks without removing. An unread message stays until something reads it.
 
----
-
-## 🔒 Security
-
-### Preventing Session Fixation
-
-After any login or privilege change, call `Session::regenerate()` to replace the
-session ID with a new one. This prevents session fixation attacks where an attacker
-pre-sets a known session ID before the user authenticates.
+## Signing in and out
 
 ```php
-$app->post('/login', function ($req, $res) {
-    $user = authenticate(
-        $req->getFormDataParam('email'),
-        $req->getFormDataParam('password')
-    );
-
-    if ($user) {
-        Session::regenerate(); // Replace the session ID on privilege change
-        Session::set('user_id', $user['id']);
-        return $res->redirect('/dashboard');
-    }
-
-    Session::flash('error', 'Invalid credentials');
-    return $res->redirect('/login');
-});
+Session::regenerate();               // new ID: prevents session fixation
+Session::set('user_id', $userId);
 ```
 
-### Releasing the Session Lock
-
-PHP holds a file-based session lock for the entire request. On apps with many concurrent
-AJAX calls or long-running operations, this causes requests from the same user to queue.
-Call `Session::close()` as soon as you are done writing to the session:
+To sign out, remove the data and regenerate again:
 
 ```php
-$app->post('/track', function ($req, $res) {
-    Session::set('last_seen', time());
-    Session::close(); // Other tabs can now access the session immediately
-
-    $data = doSlowWork();
-    $res->withJson($data)->send();
-});
+Session::remove('user_id');
+Session::regenerate();
 ```
 
----
+To erase everything, clear `$_SESSION = [];` after any `Session` call.
 
-## ⚖️ Notes & Best Practices
+## Cookie settings
 
-✅ **Sessions are automatically started** when needed.
-❌ **Do not call `session_start()` manually** — Erlenmeyer handles it.
-🧩 **Flash data is temporary** — once read, it's gone.
-🔒 **Always validate user input** before storing it in the session.
-🛡️ **Call `Session::regenerate()`** after login to prevent session fixation.
-⚡ **Call `Session::close()`** before slow operations to unblock concurrent requests.
+PHP controls the session cookie. Configure it before the session starts, typically at the top of
+`index.php`:
 
----
+```php
+session_set_cookie_params([
+    'httponly' => true,     // JavaScript cannot read it
+    'secure' => true,       // only over HTTPS
+    'samesite' => 'Lax',    // not sent with cross-site form posts
+]);
+```
 
-## 🚀 Summary
+## Locking
 
-| Concept                  | Description                                                   |
-| ------------------------ | ------------------------------------------------------------- |
-| **Persistent data**      | Store and retrieve session values easily                      |
-| **Flash messages**       | Temporary data for redirects and notices                      |
-| **Auto-start**           | Sessions start automatically on first use                     |
-| **Session fixation**     | `regenerate()` protects against fixation on privilege change  |
-| **Lock release**         | `close()` unblocks concurrent AJAX requests                   |
-| **Clean API**            | No direct access to `$_SESSION`                               |
-| **Stateless testing**    | Works seamlessly with `ErlenClient` for request simulation    |
+PHP locks the session while a request uses it, so parallel requests from one visitor wait in
+line. Before slow work, release it:
 
----
+```php
+Session::set('last_seen', time());
+Session::close();
+```
 
-!!! tip "Pro tip"
-    Combine `Session::flash()` with `Response::redirect()`
-    to create elegant, user-friendly feedback loops —
-    perfect for form submissions or login flows.
+A later `Session` call opens it again.
+
+## When not to use sessions
+
+For APIs used by programs or mobile apps, send a token in the `Authorization` header instead.
+See [CORS and authentication](../guides/handling-cors-and-auth.md).
+
+## See also
+
+[Tutorial: accounts](../tutorial/accounts.md) · [Security](../guides/security.md) ·
+[Session reference](../reference/Session.md)

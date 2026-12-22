@@ -1,233 +1,141 @@
-# Getting Started
+# Quickstart
 
-> ⚗️ Build modern PHP apps with simplicity — the Erlenmeyer way.
+This page shows everything you use day to day. It assumes you have
+[installed](installation.md) Erlenmeyer.
 
----
-
-## 🧠 Introduction
-
-Erlenmeyer is designed to make web development **simple, explicit, and unopinionated**.  
-There are **no fixed structures**, **no hidden magic**, and **no dependency hell** — just clear, expressive PHP.
-
-You can start small with a single `index.php` file or gradually organize your project as it grows.
-
-If you’ve used [Flask](https://flask.palletsprojects.com/) in Python,  
-you’ll feel right at home here.
-
----
-
-## 📦 Installation
-
-You can install Erlenmeyer through **Composer** — the standard PHP package manager:
-
-```bash
-composer require adaiasmagdiel/erlenmeyer
-```
-
-That’s it.
-No scaffolding, no setup scripts — just import and start coding.
-
----
-
-## 🧱 Project Setup (Optional)
-
-Erlenmeyer doesn’t enforce any specific layout.
-You’re free to organize your app however you want.
-
-A simple yet clean setup might look like this:
-
-```
-project/
-├── app/
-│   ├── Controllers/
-│   ├── Models/
-│   ├── Services/
-│   └── Helpers/
-├── public/
-│   ├── index.php
-│   └── assets/
-│       ├── css/
-│       └── js/
-├── bootstrap.php
-├── composer.json
-├── .htaccess
-└── logs/
-```
-
-!!! tip "Freedom first"
-    You can skip all of this and start with a single `index.php`.
-
-    Erlenmeyer will run just fine.
-
----
-
-## ⚙️ Bootstrap File
-
-The example below reads `.env` files with a separate package. Install it, or delete those lines:
-
-```bash
-composer require vlucas/phpdotenv
-```
-
-Your `bootstrap.php` typically loads the autoloader, environment variables,
-and initializes anything your app needs.
+## A minimal application
 
 ```php
 <?php
-// bootstrap.php
-
 require __DIR__ . '/vendor/autoload.php';
 
-use Dotenv\Dotenv;
-
-// Load environment variables (optional)
-if (file_exists(__DIR__ . '/.env')) {
-    Dotenv::createImmutable(__DIR__)->load();
-}
-
-// You can also configure logs, sessions, or constants here
-```
-
----
-
-## 🧭 Defining Routes
-
-Let’s create a basic web app in `public/index.php`:
-
-```php
-<?php
 use AdaiasMagdiel\Erlenmeyer\App;
 use AdaiasMagdiel\Erlenmeyer\Request;
 use AdaiasMagdiel\Erlenmeyer\Response;
 
-require __DIR__ . '/../bootstrap.php';
-
 $app = new App();
 
-// Root route
-$app->get('/', fn(Request $req, Response $res) =>
-    $res->withHtml('<h1>Hello from Erlenmeyer ⚗️</h1>')
-);
-
-// Dynamic route with parameter
-$app->get('/hello/[name]', fn(Request $req, Response $res, stdClass $params) =>
-    $res->withText("Hello, {$params->name}!")
-);
+$app->get('/', function (Request $req, Response $res) {
+    $res->withHtml('<h1>Hello</h1>');
+});
 
 $app->run();
 ```
 
-Visit `http://localhost:8000` and enjoy your first Erlenmeyer app!
+Every handler receives the request, the response and the route parameters. You describe the answer
+on `$res`, and `run()` sends it.
 
----
+!!! note "Do I need `send()`?"
+    No. `run()` sends the response after your handler returns. Calling `$res->send()` yourself
+    also works, but after it you can no longer change headers, so middleware that runs afterwards
+    cannot add any.
 
-## 🧩 Adding Middleware
+!!! warning "Change the `$res` you received"
+    The return value of a handler is ignored. A `new Response()` created inside a handler is never
+    sent unless you call `send()` on it.
 
-Middlewares let you **run code before or after your routes** —
-for authentication, logging, headers, or anything else.
-
-They receive `$req`, `$res`, `$next`, and `$params`.
-Here’s a simple example:
+## Routes and parameters
 
 ```php
-<?php
-$auth = function ($req, $res, $next, $params) {
-    $token = $req->getQueryParam('token');
+$app->get('/users', $listUsers);
+$app->post('/users', $createUser);
 
-    if ($token !== 'secret') {
-        $res->withText('Unauthorized')
-            ->setStatusCode(401)
-            ->send();
-        return;
+$app->get('/users/[id]', function ($req, $res, $params) {
+    $res->withText("User {$params->id}");
+});
+```
+
+A parameter matches anything up to the next `/`, so validate it before using it. More in
+[Routing](concepts/routing.md).
+
+## Reading input
+
+```php
+$app->get('/search', function ($req, $res) {
+    $term = $req->getQueryParam('q', '');        // /search?q=php
+    $agent = $req->getHeader('User-Agent');
+    $res->withJson(['term' => $term, 'agent' => $agent]);
+});
+
+$app->post('/contact', function ($req, $res) {
+    $email = $req->getFormDataParam('email');    // an HTML form field
+    $res->withText('Received');
+});
+```
+
+More in [Requests](concepts/requests.md).
+
+## Escaping output
+
+Nothing is escaped for you. Escape every value that came from outside before putting it in HTML:
+
+```php
+$app->get('/hello/[name]', function ($req, $res, $params) {
+    $name = htmlspecialchars($params->name, ENT_QUOTES, 'UTF-8');
+    $res->withHtml("<h1>Hello, {$name}</h1>");
+});
+```
+
+Without it, a visitor could make your page run their script. See [Security](guides/security.md).
+
+## Kinds of response
+
+```php
+$res->withHtml('<p>HTML</p>');
+$res->withText('Plain text');
+$res->withJson(['ok' => true]);
+$res->withTemplate(__DIR__ . '/templates/page.php', ['title' => 'Home']);
+$res->withFile(__DIR__ . '/files/report.pdf');
+$res->redirect('/login');
+$res->setStatusCode(201)->setHeader('X-Version', '1');
+```
+
+More in [Responses](concepts/responses.md) and [Templates](concepts/templates.md).
+
+## Sessions
+
+```php
+use AdaiasMagdiel\Erlenmeyer\Session;
+
+Session::set('user_id', 42);
+$id = Session::get('user_id');
+
+Session::flash('message', 'Saved');      // kept until read once
+$message = Session::getFlash('message');
+```
+
+The session starts the first time you use this class. More in [Sessions](concepts/sessions.md).
+
+## Middleware
+
+Code that runs around your handlers:
+
+```php
+$requireToken = function ($req, $res, $next, $params) {
+    if ($req->getHeader('X-Token') !== getenv('API_TOKEN')) {
+        $res->setStatusCode(401)->withText('Unauthorized');
+        return;                       // the handler never runs
     }
-
-    // Continue to the next middleware or route
     $next($req, $res, $params);
 };
 
-// Apply middleware globally
-$app->addMiddleware($auth);
-
-// Or per route
-$app->get('/private', fn($req, $res) =>
-    $res->withHtml('<h1>Welcome to the secret area 🧪</h1>'),
-    [$auth]
-);
+$app->get('/admin', $handler, [$requireToken]);   // one route
+$app->addMiddleware($logger);                     // every route
 ```
 
-!!! tip "Flexible design"
-    Middlewares can modify the request, response, or even stop the flow —
-    just like in Flask or Express.js, but with pure PHP.
+More in [Middleware](concepts/middleware.md).
 
----
+## Errors
 
-## 🧰 Running the App
+An uncaught exception produces a generic 500 page and is written to PHP's error log. While
+developing, show the message:
 
-You can use PHP’s built-in server to start immediately:
-
-```bash
-php -S localhost:8000 -t public
+```php
+$app->setDebug(getenv('APP_ENV') === 'development');
 ```
 
-Then open [http://localhost:8000](http://localhost:8000) in your browser.
+More in [Error handling](concepts/errors.md).
 
----
+## Next
 
-## 🧩 Serving Static Files
-
-Erlenmeyer does not serve static files through PHP. Configure your web server to deliver
-them directly from a public directory — this is faster and more efficient.
-
-With Apache, add a `.htaccess` file (see the section below). With Nginx, add a `location`
-block for your assets directory. The web server handles CSS, JavaScript, and images at
-full speed without involving PHP.
-
-For controlled file downloads through PHP (access-gated files, user uploads stored outside
-the web root), use [`Response::withFile()`](reference/Response.md).
-
----
-
-## 🔧 Recommended `.htaccess`
-
-If you’re hosting on Apache, use this file to route all requests to `index.php`:
-
-```apache
-RewriteEngine On
-
-# General settings
-Options -Indexes
-Options +FollowSymLinks
-
-# Disable Apache version exposure
-Header always unset X-Powered-By
-
-# Allow access to static files
-RewriteRule ^(assets|public)/.* - [L]
-
-# Block direct access to PHP files except index.php
-RewriteCond %{REQUEST_URI} !/index\.php$ [NC]
-RewriteCond %{REQUEST_URI} \.php$ [NC]
-RewriteRule ^ - [R=404,L]
-
-# Redirect all other requests to index.php
-RewriteRule ^ index.php [L]
-```
-
----
-
-## 🚀 What’s Next
-
-- :map: **[Concepts → Routing](concepts/routing.md)** — how routes, parameters, middleware, and route groups work
-- :satellite: **[Concepts → Requests](concepts/requests.md)** — reading input, files, and resolving the real client IP behind a proxy
-- :rocket: **[Guides → Deploying to Production](guides/deployment.md)** — Apache, Nginx, Caddy, and Traefik setups
-- :gear: **[Reference → App](reference/App.md)** — deep dive into the `App` class
-
----
-
-## ⚖️ License
-
-Erlenmeyer is open-source software licensed under the
-[GNU General Public License v3.0 (GPLv3)](https://www.gnu.org/licenses/gpl-3.0.html).
-
-You are free to use, modify, and distribute it —
-as long as derivative works remain open and share the same freedom.
+Build something real in the [Tutorial](tutorial/index.md).

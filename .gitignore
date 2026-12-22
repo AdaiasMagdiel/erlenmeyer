@@ -6,3 +6,6 @@ site/
 *.bat
 index.php
 repomix*
+
+# the example application has real index.php files
+!examples/**/index.php

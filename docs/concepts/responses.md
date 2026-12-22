@@ -1,230 +1,113 @@
-# Handling Responses
+# Responses
 
-The `Response` object in Erlenmeyer gives you full control over what is sent back to the client —  
-whether it’s plain text, HTML, JSON, or file downloads.
+`Response` collects the status, headers, cookies and body. Nothing reaches the client until it is
+sent, which `run()` does after your handler returns.
 
-It’s designed to be **explicit and fluent**: each method changes and returns the same `Response` instance,  
-allowing for fluent chaining and predictable output.
-
----
-
-## Sending Basic Responses
-
-The simplest way to send a response:
+## Body
 
 ```php
-$app->get('/hello', function ($req, $res) {
-    $res->withText('Hello, world!')->send();
-});
+$res->withText('Plain text');
+$res->withHtml('<h1>HTML</h1>');
+$res->withJson(['id' => 1]);                                    // pretty-printed
+$res->withJson(['id' => 1], JSON_UNESCAPED_UNICODE);            // your own flags
+$res->withTemplate(__DIR__ . '/templates/home.php', ['n' => 1]);
 ```
 
-This sets a `Content-Type: text/plain; charset=UTF-8` header
-and flushes the text directly to the client.
+Each sets the matching `Content-Type`. For pages, see [Templates](templates.md). `withHtml()`
+prints exactly what you give it, so escape user data.
 
----
+Each call **replaces** the body. To build it in parts, join the string yourself first.
 
-## Sending HTML
+## Status and headers
 
 ```php
-$app->get('/', function ($req, $res) {
-    $html = "<h1>Welcome to Erlenmeyer ⚗️</h1>";
-    $res->withHtml($html)->send();
-});
+$res->setStatusCode(201)
+    ->setHeader('Location', '/users/7')
+    ->withJson(['id' => 7]);
+
+$res->removeHeader('X-Debug');
 ```
 
-By default, the framework adds:
-
-```
-Content-Type: text/html; charset=UTF-8
-```
-
----
-
-## Sending JSON
-
-```php
-$app->get('/api/info', function ($req, $res) {
-    $data = ['status' => 'ok', 'framework' => 'Erlenmeyer'];
-    $res->withJson($data)->send();
-});
-```
-
-Internally, `withJson()`:
-
-- Encodes arrays and objects via `json_encode()`,
-- Sets the `Content-Type: application/json` header,
-- And automatically applies UTF-8 encoding.
-
----
-
-## Setting Status Codes
-
-You can easily set status codes before sending:
-
-```php
-$res->withText('Unauthorized')->setStatusCode(401)->send();
-```
-
-or chain fluently:
-
-```php
-$res->setStatusCode(201)->withJson(['created' => true])->send();
-```
-
----
+Header names are kept as you write them, so use the same capitalization when replacing one.
 
 ## Redirects
 
-Redirects are just another response type:
+```php
+$res->redirect('/login');        // 302
+$res->redirect('/new-url', 301); // permanent
+```
+
+`redirect()` does not stop your code: `return` after it.
+
+After a successful form `POST`, redirect. Otherwise reloading the page submits it again.
+
+!!! warning "Open redirects"
+    Do not redirect to a URL taken from the request, such as `?next=`, without checking it. Accept
+    only local paths:
+
+    ```php
+    $next = $req->getQueryParam('next', '/');
+    if (!is_string($next) || !preg_match('#^/(?![/\\\\])#', $next)) {
+        $next = '/';
+    }
+    $res->redirect($next);
+    ```
+
+## Errors
 
 ```php
-$res->redirect('/new-location');
+$res->withError(404, 'User not found');        // {"error": "User not found"}
+$res->withError(403, 'Forbidden', false);      // plain text
 ```
 
-You can specify whether it’s permanent:
+## Cookies
 
 ```php
-$res->redirect('/new-home', 301);
+$res->withCookie('theme', 'dark', time() + 86400 * 30, secure: true, httpOnly: false);
+$res->withCookie('theme', '', 1);              // delete: a date in the past
 ```
 
----
+The arguments are `name, value, expire, path, domain, secure, httpOnly`. Read cookies from
+`$_COOKIE`.
 
-## Custom Headers
+`withCookie()` cannot set `SameSite`. When you need it, use PHP's
+`setcookie($name, $value, ['samesite' => 'Lax', ...])`. For the session cookie, see
+[Sessions](sessions.md#cookie-settings).
 
-Add or replace headers using `setHeader()`:
+## Files
 
 ```php
-$res->setHeader('X-Powered-By', 'Erlenmeyer')
-    ->withText('OK')
-    ->send();
+$res->withFile(__DIR__ . '/../storage/invoice.pdf');   // downloads as an attachment
+$res->removeHeader('Content-Disposition');             // or show it in the browser
 ```
 
-Or multiple at once:
+The whole file is read into memory; let the web server deliver large or public files. Never build
+the path from user input without checking it, or visitors can download any file: see
+[Security](../guides/security.md#files-and-paths).
+
+## CORS
 
 ```php
-$res->setHeader('Cache-Control', 'no-store')
-    ->setHeader('X-Frame-Options', 'DENY')
-    ->withText('Secure')
-    ->send();
+$res->setCORS([
+    'origin' => ['https://app.example.com'],
+    'methods' => ['GET', 'POST'],
+    'headers' => ['Content-Type', 'Authorization'],
+], $req->getHeader('Origin'));
 ```
 
----
+A full setup with preflight requests is in
+[CORS and authentication](../guides/handling-cors-and-auth.md).
 
-## Sending Files
-
-For binary or downloadable responses:
+## Sending early and streaming
 
 ```php
-$app->get('/download', function ($req, $res) {
-    $res->withFile('assets/banner.jpg')->send();
-});
+$res->withText('ok')->send();
 ```
 
-This automatically sets the MIME type and sends the file as a download. The whole file is loaded into memory, so
-let the web server deliver very large files.
+`send()` works once; calling it again throws. For output too large to hold in memory, `echo` and
+`flush()` yourself, setting headers with `header()` **before** the first byte. Start any session
+before that too.
 
----
+## See also
 
-## JSON Error Helpers
-
-For quick API responses:
-
-```php
-$res->withError(404, 'Not found')->send();
-```
-
-This produces a JSON body like:
-
-```json
-{
-  "error": "Not found"
-}
-```
-
-and sets both `Content-Type: application/json` and HTTP 404.
-
----
-
-## Working with Cookies
-
-You can add cookies easily:
-
-```php
-$res->withCookie('session', 'abc123', secure: true, httpOnly: true);
-```
-
-And clear them:
-
-```php
-// A date in the past removes the cookie
-$res->withCookie('session', '', expire: 1);
-```
-
----
-
-## Combining Responses and Middleware
-
-Because the response is mutable, it can be safely modified in middlewares:
-
-```php
-$headers = function ($req, $res, $next, $params) {
-    $res->setHeader('X-Request-ID', uniqid());
-    $next($req, $res, $params);
-};
-```
-
-!!! tip "Functional design"
-	Middlewares and handlers share the same `Response` instance,
-	so all mutations (headers, status codes, cookies) persist across the chain.
-
----
-
-## Full Example
-
-```php
-$app->get('/profile', function ($req, $res) {
-    $user = ['id' => 1, 'name' => 'Ada Lovelace'];
-
-    $res->setHeader('X-Powered-By', 'Erlenmeyer')
-        ->setStatusCode(200)
-        ->withJson($user)
-        ->send();
-});
-```
-
-Response headers:
-
-```
-HTTP/1.1 200 OK
-Content-Type: application/json; charset=UTF-8
-X-Powered-By: Erlenmeyer
-```
-
-Body:
-
-```json
-{ "id": 1, "name": "Ada Lovelace" }
-```
-
----
-
-## Summary
-
-| Method                          | Description           |
-| ------------------------------- | --------------------- |
-| `withText($text)`               | Sends plain text      |
-| `withHtml($html)`               | Sends HTML content    |
-| `withJson($data)`               | Sends JSON payload    |
-| `withFile($path)`               | Streams a file        |
-| `setHeader($key, $value)`       | Sets a single header  |
-| `setStatusCode($code)`          | Sets HTTP status      |
-| `redirect($url, $code = 302)`   | Redirects the request |
-| `withError($code, $message)`    | Sends a JSON error    |
-| `withCookie($name, $value)`     | Adds a cookie         |
-
----
-
-!!! note "Under the hood"
-	Erlenmeyer buffers all response data until you call `send()`.
-	This gives you freedom to build, modify, and compose responses
-	before anything is sent to the client — full control, zero magic.
+[Requests](requests.md) · [Response reference](../reference/Response.md)

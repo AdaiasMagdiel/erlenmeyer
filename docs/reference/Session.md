@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Sessions](../concepts/sessions.md) · [Security](../guides/security.md)
+
 ## Overview
 
 The `Session` class provides static helper methods for managing PHP session data  
@@ -12,7 +15,7 @@ and **flash messages** in a structured and predictable way.
 
 It abstracts the native `$_SESSION` superglobal, automatically ensures  
 the session is started when needed, and supports temporary flash values  
-that persist for a single request.
+that persist until they are read once.
 
 ---
 
@@ -66,7 +69,7 @@ Stores a value in the session.
 | `$value`  | `mixed`  | Value to store. |
 
 **Returns:** `void`  
-**Throws:** `InvalidArgumentException` – If the key is empty.
+**Throws:** `InvalidArgumentException` – If the key is empty or a number, which PHP would not save.
 
 ---
 

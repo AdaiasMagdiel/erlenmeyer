@@ -42,31 +42,42 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Concepts:
+  - Installation: installation.md
+  - Quickstart: getting-started.md
+  - Tutorial:
+      - Overview: tutorial/index.md
+      - 1. Project layout: tutorial/layout.md
+      - 2. Database: tutorial/database.md
+      - 3. Templates: tutorial/templates.md
+      - 4. Accounts: tutorial/accounts.md
+      - 5. Notes: tutorial/notes.md
+      - 6. Tests and next steps: tutorial/tests.md
+  - Topics:
       - Routing: concepts/routing.md
       - Middleware: concepts/middleware.md
       - Requests: concepts/requests.md
       - Responses: concepts/responses.md
-      - Error Handling: concepts/errors.md
+      - Templates: concepts/templates.md
       - Sessions: concepts/sessions.md
+      - Error handling: concepts/errors.md
   - Guides:
+      - Security: guides/security.md
+      - File uploads: guides/file-uploads.md
       - Building an API: guides/building-an-api.md
-      - Handling CORS & Auth: guides/handling-cors-and-auth.md
+      - CORS and authentication: guides/handling-cors-and-auth.md
       - Testing: guides/testing.md
-      - Deploying to Production: guides/deployment.md
-  - Reference:
-      - Core:
-          - App: reference/App.md
-          - Router: reference/Router.md
-          - ExceptionHandler: reference/ExceptionHandler.md
-          - Request: reference/Request.md
-          - Response: reference/Response.md
-          - Session: reference/Session.md
-      - Testing:
-          - ErlenClient: reference/Testing/ErlenClient.md
-  - Advanced:
-      - Custom Handlers: advanced/custom-handlers.md
+      - Organizing a project: guides/project-layout.md
+      - Deployment: guides/deployment.md
+      - Upgrading: guides/upgrading.md
+  - API reference:
+      - App: reference/App.md
+      - Router: reference/Router.md
+      - Request: reference/Request.md
+      - Response: reference/Response.md
+      - Session: reference/Session.md
+      - ExceptionHandler: reference/ExceptionHandler.md
+      - ErlenClient: reference/Testing/ErlenClient.md
+      - Custom handlers: advanced/custom-handlers.md
 
 markdown_extensions:
   - toc:
@@ -76,6 +87,9 @@ markdown_extensions:
   - codehilite
   - pymdownx.highlight
   - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ['.']
+      check_paths: true
   - pymdownx.inlinehilite
   - pymdownx.details
   - pymdownx.tasklist

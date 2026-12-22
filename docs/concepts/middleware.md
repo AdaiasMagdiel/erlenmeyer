@@ -1,241 +1,105 @@
 # Middleware
 
-Middleware in Erlenmeyer provides a clean way to **intercept, modify, or reject a request** before it reaches your route handler — or to alter the response afterward.
-
-They’re simple **callables** that receive the current `Request`, `Response`, a `$next` callback, and optional route parameters.
-
----
-
-## How a middleware works
-
-A middleware has the following signature:
+A middleware is a function that runs around a handler. Use it for what several routes share:
+authentication, logging, headers, CSRF checks.
 
 ```php
-function (Request $req, Response $res, callable $next, stdClass $params): void
-```
+$timing = function ($req, $res, callable $next, $params) {
+    $start = microtime(true);          // before the handler
 
-It can:
+    $next($req, $res, $params);        // the rest of the chain
 
-- inspect or modify the incoming request,
-- stop execution and send a response directly,
-- or call `$next()` to continue the chain.
-
-Example:
-
-```php
-$auth = function ($req, $res, $next, $params) {
-    $token = $req->getQueryParam('token');
-    if ($token !== 'secret') {
-        $res->withText('Unauthorized')->setStatusCode(401)->send();
-        return;
-    }
-
-    $next($req, $res, $params);
+    $res->setHeader('X-Time', (string) (microtime(true) - $start));   // after
 };
 ```
 
----
+The signature is `function (Request $req, Response $res, callable $next, stdClass $params): void`.
 
-## Applying middleware to a single route
+The code after `$next()` can still change headers because nothing has been sent yet. If a handler
+calls `send()` itself, it no longer can.
 
-You can attach one or more middlewares directly to a route:
+## Attaching it
 
 ```php
-$app->get('/dashboard', function ($req, $res) {
-    $res->withText('Welcome to your dashboard')->send();
-}, [$auth]);
+$app->addMiddleware($timing);                              // every route
+$app->get('/account', $handler, [$requireLogin]);          // one route
+$app->group('/admin', $registerRoutes, [$requireAdmin]);   // a group
 ```
 
-Middlewares are executed **in the order they’re defined**.
+`addMiddleware()` applies to all routes, including those registered before the call.
 
----
+## Stopping the request
 
-## Global middlewares
-
-If you want a middleware to run on **every route**, register it globally:
+Do not call `$next()`:
 
 ```php
-$app->addMiddleware($auth);
-```
-
-All routes declared afterward will automatically include it in their execution chain.
-You can combine global and route-specific middlewares freely.
-
----
-
-## Stopping the chain
-
-A middleware can terminate the request early simply by **not calling `$next()`**.
-This is useful for authentication, validation, or rate-limiting:
-
-```php
-$rateLimit = function ($req, $res, $next, $params) {
-    if (Session::get('requests') > 100) {
-        $res->setStatusCode(429)->withText('Too many requests')->send();
+$requireLogin = function ($req, $res, $next, $params) {
+    if (!\AdaiasMagdiel\Erlenmeyer\Session::has('user_id')) {
+        $res->redirect('/login');
         return;
     }
     $next($req, $res, $params);
 };
 ```
 
----
+## Order
 
-## Execution order
+Global first, then groups from the outermost, then the route, each in the order given. With
+`addMiddleware($a)`, `addMiddleware($b)` and a route with `[$c]`:
 
-Erlenmeyer builds the middleware chain in a way that ensures  
-the **first added middleware is the first executed**.
+```text
+a before → b before → c before → handler → c after → b after → a after
+```
 
-Internally, the framework reverses the array before wrapping each middleware,  
-so execution happens in the same order you register them — from outside in.
+## Passing data to the handler
 
-For example:
+`$params` is an object that travels down the chain:
 
 ```php
-$app->addMiddleware(A);
-$app->addMiddleware(B);
-$app->addMiddleware(C);
-```
-
-The resulting execution order is:
-
-```
-A → B → C → Route Handler
-```
-
-Each middleware receives a `$next()` callback that continues the chain.
-If a middleware doesn’t call `$next()`, the chain stops there.
-
----
-
-### Route-specific middlewares
-
-When you attach middlewares to a specific route:
-
-```php
-$app->get('/admin', $handler, [$auth, $log]);
-```
-
-The order will be:
-
-```
-auth → log → Route Handler
-```
-
----
-
-### Global + route middlewares together
-
-Global middlewares run before route-specific ones:
-
-```php
-$app->addMiddleware($log);
-$app->get('/secure', $handler, [$auth]);
-```
-
-Execution order:
-
-```
-Global log → Route auth → Route Handler
-```
-
----
-
-### Visual model
-
-```
-+-----------------------------+
-| Global Middleware (A)       |
-|   +-----------------------+ |
-|   | Route Middleware (B)  | |
-|   |   +-----------------+ | |
-|   |   | Handler (C)     | | |
-|   |   +-----------------+ | |
-|   +-----------------------+ |
-+-----------------------------+
-```
-
-→ Executed in order: **A → B → C**
-
----
-
-## Example: chaining multiple middlewares
-
-```php
-$log = function ($req, $res, $next, $params) {
-    error_log("[LOG] {$req->getMethod()} {$req->getUri()}");
+$loadUser = function ($req, $res, $next, $params) use ($users) {
+    $params->user = $users->findByToken($req->getHeader('Authorization'));
     $next($req, $res, $params);
 };
-
-$auth = function ($req, $res, $next, $params) {
-    if ($req->getQueryParam('token') !== 'secret') {
-        $res->withText('Unauthorized')->setStatusCode(401)->send();
-        return;
-    }
-    $next($req, $res, $params);
-};
-
-$app->addMiddleware($log);
-$app->get('/admin', fn($req, $res) => $res->withText('Admin OK')->send(), [$auth]);
 ```
 
-**Execution flow:**
+Always pass the `$params` you received to `$next()`. A new object would erase the route
+parameters.
 
-1. `$log` runs (global)
-2. `$auth` runs (route-specific)
-3. Route handler runs
-4. Response is sent
+A route parameter with the same name (`/posts/[user]`) would be overwritten, so pick distinct names.
 
----
+## Middleware with options
 
-## Middleware use cases
-
-✅ Common scenarios:
-
-- Authentication / Authorization
-- Logging and metrics
-- Request validation
-- CORS and headers
-- JSON body parsing or content negotiation
-- Exception wrapping or retry mechanisms
-
-Because middlewares are just **PHP functions**, you can easily reuse or compose them across projects.
-
----
-
-## Internals
-
-When you define a route, Erlenmeyer merges:
-
-- Global middlewares (added with `addMiddleware()`)
-- Route-specific ones (passed to `get()`, `post()`, etc.)
-
-Then it wraps them around the route’s handler using `applyMiddlewares()` inside the `App` class:
+Write a function that returns the middleware:
 
 ```php
-private function applyMiddlewares(callable $handler, array $middlewares): callable {
-    $next = $handler;
-    $middlewares = array_reverse($middlewares);
-
-    foreach ($middlewares as $middleware) {
-        $next = function ($req, $res, $params) use ($middleware, $next) {
-            $middleware($req, $res, fn($req, $res, $p) => $next($req, $res, $p), $params);
-        };
-    }
-
-    return $next;
+function requireRole(string $role): Closure
+{
+    return function ($req, $res, $next, $params) use ($role) {
+        if (\AdaiasMagdiel\Erlenmeyer\Session::get('role') !== $role) {
+            $res->setStatusCode(403)->withText('Forbidden');
+            return;
+        }
+        $next($req, $res, $params);
+    };
 }
+
+$app->get('/admin', $handler, [requireRole('admin')]);
 ```
 
-This keeps everything explicit, transparent, and framework-free — just **function composition**.
+An object with `__invoke()` works the same way and suits middleware with several dependencies.
 
----
+## When middleware does not run
 
-## In short
+| Situation             | Global middleware runs? |
+| --------------------- | ----------------------- |
+| A route matches       | Yes                     |
+| 404 handler           | Yes                     |
+| Fallback handler      | No                      |
+| `$app->redirect()`    | No                      |
 
-| Concept               | Description                                                      |
-| --------------------- | ---------------------------------------------------------------- |
-| **Middleware**        | A function that can inspect, modify, or short-circuit a request. |
-| **Global middleware** | Applied to every route.                                          |
-| **Route middleware**  | Applied only to specific routes.                                 |
-| **$next()**           | Calls the next middleware or the final route handler.            |
-| **Freedom**           | You can stack them however you want.                             |
+Route and group middleware run only when their route matches.
+
+## See also
+
+[CORS and authentication](../guides/handling-cors-and-auth.md) · [Security](../guides/security.md) ·
+[Routing](routing.md)

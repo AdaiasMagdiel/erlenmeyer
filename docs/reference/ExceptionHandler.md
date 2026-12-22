@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Error handling](../concepts/errors.md)
+
 ## Overview
 
 The `Handler` class manages **exception handler registration and dispatch** in Erlenmeyer.
@@ -70,7 +73,8 @@ Returns the most specific registered handler for the given exception.
 Resolution order:
 1. Exact class match (e.g., `ValidationException`)
 2. Parent class traversal (e.g., `RuntimeException` → `Exception` → `Throwable`)
-3. Fallback to `Throwable::class` handler if registered
+3. Interfaces the exception implements, in registration order
+4. Fallback to `Throwable::class` handler if registered
 
 Returns `null` if no matching handler is found.
 

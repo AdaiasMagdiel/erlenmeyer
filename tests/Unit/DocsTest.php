@@ -16,6 +16,11 @@ test('documentation snippets have valid syntax', function () {
 
         foreach ($blocks as $number => [, $indent, $code]) {
             $code = preg_replace('/^' . $indent . '/m', '', $code);
+
+            // The listing comes from a real file, which the tests already run.
+            if (str_starts_with($code, '--8<--')) {
+                continue;
+            }
             if (str_starts_with(ltrim($code), '<?php')) {
                 $candidates = [$code];
             } else {

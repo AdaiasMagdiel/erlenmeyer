@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Requests](../concepts/requests.md) · [File uploads](../guides/file-uploads.md)
+
 ## Overview
 
 The `Request` class represents an HTTP request and provides access to all request-related data,  

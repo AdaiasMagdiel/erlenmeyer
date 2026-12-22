@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Routing](../concepts/routing.md) · [Middleware](../concepts/middleware.md) · [Error handling](../concepts/errors.md)
+
 ## Overview
 
 The `App` class is the core of the Erlenmeyer framework.  
@@ -28,8 +31,8 @@ It provides routing, middleware, and error management.
 
 ### `__construct()`
 
-Initializes the application, starts the session, sets up the router, exception handler,
-and registers default 404 and 500 handlers. Takes no parameters.
+Initializes the application, sets up the router and the exception handler,
+and registers default 404 and 500 handlers. It does not start a session. Takes no parameters.
 
 ---
 

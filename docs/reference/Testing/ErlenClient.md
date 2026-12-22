@@ -5,6 +5,9 @@
 
 ---
 
+!!! tip "Explained with examples"
+    [Testing guide](../../guides/testing.md)
+
 ## Overview
 
 The `ErlenClient` class provides a lightweight **testing client** for simulating HTTP requests  
