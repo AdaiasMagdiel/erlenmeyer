@@ -1448,6 +1448,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1578,8 +1601,8 @@ before using string functions:</p>
 <code>_method</code> is still a <code>POST</code> underneath and works. A real <code>PUT</code> from an API client sends its data
 in the body: read it with <code>getJson()</code> or <code>getRawBody()</code>.</p>
 <h2 id="json">JSON<a class="headerlink" href="#json" title="Permanent link">&para;</a></h2>
-<p><code>getJson()</code> <strong>throws</strong> if the <code>Content-Type</code> does not start with <code>application/json</code> or the body is
-invalid. An uncaught exception is a 500, so turn it into a 400:</p>
+<p><code>getJson()</code> <strong>throws</strong> if the <code>Content-Type</code> is not <code>application/json</code> (or a type ending in
+<code>+json</code>) or the body is invalid. An uncaught exception is a 500, so turn it into a 400:</p>
 <div class="highlight"><pre><span></span><code><span class="x">try {</span>
 <span class="x">    $data = $req-&gt;getJson();</span>
 <span class="x">} catch (RuntimeException $e) {</span>

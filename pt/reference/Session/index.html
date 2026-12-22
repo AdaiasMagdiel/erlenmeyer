@@ -16,7 +16,7 @@
         <link rel="prev" href="../Response/">
       
       
-        <link rel="next" href="../ExceptionHandler/">
+        <link rel="next" href="../Csrf/">
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
@@ -1458,6 +1458,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#destroy-void" class="md-nav__link">
+    <span class="md-ellipsis">
+      destroy(): void
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#close-void" class="md-nav__link">
     <span class="md-ellipsis">
       close(): void
@@ -1475,6 +1484,29 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -1613,6 +1645,8 @@
 <h2 id="ciclo-de-vida">Ciclo de vida<a class="headerlink" href="#ciclo-de-vida" title="Permanent link">&para;</a></h2>
 <h3 id="regeneratebool-deleteoldsession-true-void"><code>regenerate(bool $deleteOldSession = true): void</code><a class="headerlink" href="#regeneratebool-deleteoldsession-true-void" title="Permanent link">&para;</a></h3>
 <p>Troca o ID da sessão. Chame depois de entrar ou sair.</p>
+<h3 id="destroy-void"><code>destroy(): void</code><a class="headerlink" href="#destroy-void" title="Permanent link">&para;</a></h3>
+<p>Apaga todos os dados da sessão e troca o ID. Chame antes de qualquer saída.</p>
 <h3 id="close-void"><code>close(): void</code><a class="headerlink" href="#close-void" title="Permanent link">&para;</a></h3>
 <p>Grava e libera a trava.</p>
 
@@ -1669,13 +1703,13 @@
         
         
           
-          <a href="../ExceptionHandler/" class="md-footer__link md-footer__link--next" aria-label="Próximo: ExceptionHandler">
+          <a href="../Csrf/" class="md-footer__link md-footer__link--next" aria-label="Próximo: Csrf">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Próximo
               </span>
               <div class="md-ellipsis">
-                ExceptionHandler
+                Csrf
               </div>
             </div>
             <div class="md-footer__button md-icon">

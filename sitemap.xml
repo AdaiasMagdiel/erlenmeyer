@@ -141,6 +141,13 @@
         <xhtml:link rel="alternate" hreflang="pt" href="Nonept/reference/App/"/>
     </url>
     <url>
+        <loc>Nonereference/Csrf/</loc>
+        <lastmod>2026-12-22</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereference/Csrf/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="Nonept/reference/Csrf/"/>
+    </url>
+    <url>
         <loc>Nonereference/ExceptionHandler/</loc>
         <lastmod>2026-12-22</lastmod>
         <changefreq>daily</changefreq>
@@ -370,6 +377,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="pt" href="Nonept/reference/App/"/>
         <xhtml:link rel="alternate" hreflang="en" href="Nonereference/App/"/>
+    </url>
+    <url>
+        <loc>Nonept/reference/Csrf/</loc>
+        <lastmod>2026-12-22</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="Nonept/reference/Csrf/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereference/Csrf/"/>
     </url>
     <url>
         <loc>Nonept/reference/ExceptionHandler/</loc>

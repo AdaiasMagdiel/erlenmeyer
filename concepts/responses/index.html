@@ -1442,6 +1442,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1589,10 +1612,13 @@ only local paths:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$res-&gt;withCookie('theme', 'dark', time() + 86400 * 30, secure: true, httpOnly: false);</span>
 <span class="x">$res-&gt;withCookie('theme', '', 1);              // delete: a date in the past</span>
 </code></pre></div>
-<p>The arguments are <code>name, value, expire, path, domain, secure, httpOnly</code>. Read cookies from
-<code>$_COOKIE</code>.</p>
-<p><code>withCookie()</code> cannot set <code>SameSite</code>. When you need it, use PHP's
-<code>setcookie($name, $value, ['samesite' =&gt; 'Lax', ...])</code>. For the session cookie, see
+<p>The arguments are <code>name, value, expire, path, domain, secure, httpOnly, sameSite</code>. Read cookies
+from <code>$_COOKIE</code>.</p>
+<p><code>sameSite</code> controls whether the cookie travels with requests started by other sites:</p>
+<div class="highlight"><pre><span></span><code><span class="x">$res-&gt;withCookie('prefs', 'compact', secure: true, sameSite: 'Lax');</span>
+</code></pre></div>
+<p><code>'Strict'</code> never sends it, <code>'Lax'</code> sends it when the visitor follows a link, and <code>'None'</code> always
+sends it and requires <code>secure</code>. For the session cookie, see
 <a href="../sessions/#cookie-settings">Sessions</a>.</p>
 <h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="x">$res-&gt;withFile(__DIR__ . '/../storage/invoice.pdf');   // downloads as an attachment</span>

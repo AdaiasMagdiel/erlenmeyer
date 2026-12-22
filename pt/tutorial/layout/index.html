@@ -1379,6 +1379,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1526,6 +1549,7 @@ vindos de outros sites o carreguem. Acrescente <code>'secure' =&gt; true</code> 
 <div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
 
 <span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\App</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Csrf</span><span class="p">;</span>
 
 <span class="k">require_once</span> <span class="no">__DIR__</span> <span class="o">.</span> <span class="s1">'/database.php'</span><span class="p">;</span>
 <span class="k">require_once</span> <span class="no">__DIR__</span> <span class="o">.</span> <span class="s1">'/helpers.php'</span><span class="p">;</span>
@@ -1536,7 +1560,7 @@ vindos de outros sites o carreguem. Acrescente <code>'secure' =&gt; true</code> 
     <span class="nv">$db</span> <span class="o">=</span> <span class="nx">connect</span><span class="p">(</span><span class="nv">$databasePath</span><span class="p">);</span>
 
     <span class="nv">$app</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">App</span><span class="p">();</span>
-    <span class="nv">$app</span><span class="o">-&gt;</span><span class="na">addMiddleware</span><span class="p">(</span><span class="nx">csrfProtection</span><span class="p">());</span>
+    <span class="nv">$app</span><span class="o">-&gt;</span><span class="na">addMiddleware</span><span class="p">(</span><span class="nx">Csrf</span><span class="o">::</span><span class="na">middleware</span><span class="p">());</span>
 
     <span class="p">(</span><span class="k">require</span> <span class="no">__DIR__</span> <span class="o">.</span> <span class="s1">'/auth.php'</span><span class="p">)(</span><span class="nv">$app</span><span class="p">,</span> <span class="nv">$db</span><span class="p">);</span>
     <span class="p">(</span><span class="k">require</span> <span class="no">__DIR__</span> <span class="o">.</span> <span class="s1">'/notes.php'</span><span class="p">)(</span><span class="nv">$app</span><span class="p">,</span> <span class="nv">$db</span><span class="p">);</span>

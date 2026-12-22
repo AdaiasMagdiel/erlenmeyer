@@ -1451,6 +1451,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1561,8 +1584,8 @@
 <li>Recusa injeção de headers pelas conferências do próprio <code>header()</code> do PHP.</li>
 <li>Marca como <code>HttpOnly</code>, por padrão, os cookies criados com <code>withCookie()</code>.</li>
 </ul>
-<p>Ele <strong>não</strong> escapa a saída, não valida entrada, não protege contra CSRF, não limita requisições e
-não define headers de segurança.</p>
+<p>Ele <strong>não</strong> escapa a saída, não valida entrada, não limita requisições e
+não define headers de segurança. A proteção contra CSRF existe, mas fica desligada até você ligá-la.</p>
 <h2 id="cross-site-scripting-xss">Cross-site scripting (XSS)<a class="headerlink" href="#cross-site-scripting-xss" title="Permanent link">&para;</a></h2>
 <p>Escape todo valor ao imprimir, inclusive os do seu banco que um usuário digitou um dia:</p>
 <div class="highlight"><pre><span></span><code><span class="x">echo htmlspecialchars($comentario, ENT_QUOTES, 'UTF-8');</span>
@@ -1577,51 +1600,19 @@ não define headers de segurança.</p>
 <h2 id="cross-site-request-forgery-csrf">Cross-site request forgery (CSRF)<a class="headerlink" href="#cross-site-request-forgery-csrf" title="Permanent link">&para;</a></h2>
 <p>Necessário sempre que o navegador se autentica por cookie, o que inclui sessões. APIs que só
 aceitam o header <code>Authorization</code> não precisam.</p>
-<div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
+<p>Ligue a proteção embutida e coloque o campo em todo formulário:</p>
+<div class="highlight"><pre><span></span><code><span class="x">use AdaiasMagdiel\Erlenmeyer\Csrf;</span>
 
-<span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Request</span><span class="p">;</span>
-<span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Response</span><span class="p">;</span>
-<span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Session</span><span class="p">;</span>
-
-<span class="k">function</span> <span class="nf">csrfToken</span><span class="p">()</span><span class="o">:</span> <span class="nx">string</span>
-<span class="p">{</span>
-    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">Session</span><span class="o">::</span><span class="na">has</span><span class="p">(</span><span class="s1">'csrf'</span><span class="p">))</span> <span class="p">{</span>
-        <span class="nx">Session</span><span class="o">::</span><span class="na">set</span><span class="p">(</span><span class="s1">'csrf'</span><span class="p">,</span> <span class="nb">bin2hex</span><span class="p">(</span><span class="nb">random_bytes</span><span class="p">(</span><span class="mi">32</span><span class="p">)));</span>
-    <span class="p">}</span>
-
-    <span class="k">return</span> <span class="nx">Session</span><span class="o">::</span><span class="na">get</span><span class="p">(</span><span class="s1">'csrf'</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="sd">/** Rejects any request that changes data without the token from our own form. */</span>
-<span class="k">function</span> <span class="nf">csrfProtection</span><span class="p">()</span><span class="o">:</span> <span class="nx">Closure</span>
-<span class="p">{</span>
-    <span class="k">return</span> <span class="k">function</span> <span class="p">(</span><span class="nx">Request</span> <span class="nv">$req</span><span class="p">,</span> <span class="nx">Response</span> <span class="nv">$res</span><span class="p">,</span> <span class="nx">callable</span> <span class="nv">$next</span><span class="p">,</span> <span class="k">stdClass</span> <span class="nv">$params</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
-        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">in_array</span><span class="p">(</span><span class="nv">$req</span><span class="o">-&gt;</span><span class="na">getMethod</span><span class="p">(),</span> <span class="p">[</span><span class="s1">'GET'</span><span class="p">,</span> <span class="s1">'HEAD'</span><span class="p">,</span> <span class="s1">'OPTIONS'</span><span class="p">],</span> <span class="k">true</span><span class="p">))</span> <span class="p">{</span>
-            <span class="nv">$sent</span> <span class="o">=</span> <span class="nv">$req</span><span class="o">-&gt;</span><span class="na">getFormDataParam</span><span class="p">(</span><span class="s1">'csrf'</span><span class="p">,</span> <span class="s1">''</span><span class="p">);</span>
-
-            <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">is_string</span><span class="p">(</span><span class="nv">$sent</span><span class="p">)</span> <span class="o">||</span> <span class="o">!</span><span class="nb">hash_equals</span><span class="p">(</span><span class="nx">csrfToken</span><span class="p">(),</span> <span class="nv">$sent</span><span class="p">))</span> <span class="p">{</span>
-                <span class="nv">$res</span><span class="o">-&gt;</span><span class="na">setStatusCode</span><span class="p">(</span><span class="mi">403</span><span class="p">)</span><span class="o">-&gt;</span><span class="na">withText</span><span class="p">(</span><span class="s1">'Invalid CSRF token'</span><span class="p">);</span>
-                <span class="k">return</span><span class="p">;</span> <span class="c1">// not calling $next() stops the request here</span>
-            <span class="p">}</span>
-        <span class="p">}</span>
-
-        <span class="nv">$next</span><span class="p">(</span><span class="nv">$req</span><span class="p">,</span> <span class="nv">$res</span><span class="p">,</span> <span class="nv">$params</span><span class="p">);</span>
-    <span class="p">};</span>
-<span class="p">}</span>
-
-<span class="sd">/** Lets only signed-in users through. */</span>
-<span class="k">function</span> <span class="nf">loginRequired</span><span class="p">()</span><span class="o">:</span> <span class="nx">Closure</span>
-<span class="p">{</span>
-    <span class="k">return</span> <span class="k">function</span> <span class="p">(</span><span class="nx">Request</span> <span class="nv">$req</span><span class="p">,</span> <span class="nx">Response</span> <span class="nv">$res</span><span class="p">,</span> <span class="nx">callable</span> <span class="nv">$next</span><span class="p">,</span> <span class="k">stdClass</span> <span class="nv">$params</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
-        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">Session</span><span class="o">::</span><span class="na">has</span><span class="p">(</span><span class="s1">'user_id'</span><span class="p">))</span> <span class="p">{</span>
-            <span class="nv">$res</span><span class="o">-&gt;</span><span class="na">redirect</span><span class="p">(</span><span class="s1">'/login'</span><span class="p">);</span>
-            <span class="k">return</span><span class="p">;</span>
-        <span class="p">}</span>
-
-        <span class="nv">$next</span><span class="p">(</span><span class="nv">$req</span><span class="p">,</span> <span class="nv">$res</span><span class="p">,</span> <span class="nv">$params</span><span class="p">);</span>
-    <span class="p">};</span>
-<span class="p">}</span>
+<span class="x">$app-&gt;addMiddleware(Csrf::middleware(['/webhooks/*', '/api/*']));</span>
 </code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">form</span> <span class="na">method</span><span class="o">=</span><span class="s">"post"</span> <span class="na">action</span><span class="o">=</span><span class="s">"/perfil"</span><span class="p">&gt;</span>
+    <span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">\AdaiasMagdiel\Erlenmeyer\Csrf</span><span class="o">::</span><span class="na">field</span><span class="p">()</span> <span class="cp">?&gt;</span>
+    <span class="p">&lt;</span><span class="nt">button</span><span class="p">&gt;</span>Salvar<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>O JavaScript envia o token no header <code>X-CSRF-Token</code>. Coloque como exceção só caminhos que não
+dependem de cookies, como webhooks com assinatura própria. Chame <code>Csrf::regenerate()</code> depois de
+entrar e de sair.</p>
 <p>Defina também o <code>samesite</code> no <a href="../../concepts/sessions/#cookie-settings">cookie de sessão</a>, e nunca
 altere dados em um <code>GET</code>.</p>
 <h2 id="senhas-e-sessoes">Senhas e sessões<a class="headerlink" href="#senhas-e-sessoes" title="Permanent link">&para;</a></h2>

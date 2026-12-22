@@ -1433,6 +1433,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1659,12 +1682,10 @@ client IP from <code>X-Forwarded-For</code> instead:</p>
 </code></pre></div>
 <p>Never trust a proxy IP you don't control — see <a href="../../concepts/requests/#behind-a-proxy">Concepts → Requests</a>
 for why.</p>
-<p><strong>HTTPS detection.</strong> <code>Request::isSecure()</code> checks <code>$_SERVER['HTTPS']</code> and
-<code>$_SERVER['SERVER_PORT']</code> — neither of which reflects reality when TLS is terminated by the
-proxy and forwarded to PHP over plain HTTP. Caddy's <code>php_fastcgi</code> sets these correctly for
-you; with Nginx or a custom FastCGI setup behind a TLS-terminating proxy, set
-<code>fastcgi_param HTTPS on;</code> (or the equivalent for your setup) so <code>isSecure()</code> reports
-correctly.</p>
+<p><strong>HTTPS detection.</strong> <code>Request::isSecure()</code> reads <code>X-Forwarded-Proto</code> from a trusted proxy, so
+the line above is enough when your proxy sends that header. Otherwise it checks
+<code>$_SERVER['HTTPS']</code> and the port; with FastCGI behind a TLS-terminating proxy, set
+<code>fastcgi_param HTTPS on;</code>.</p>
 <hr />
 <h2 id="production-checklist">Production Checklist<a class="headerlink" href="#production-checklist" title="Permanent link">&para;</a></h2>
 <ul>

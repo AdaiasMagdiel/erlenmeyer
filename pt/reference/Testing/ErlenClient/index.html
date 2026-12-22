@@ -1317,6 +1317,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ExceptionHandler/" class="md-nav__link">
         
   
@@ -1455,6 +1478,24 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#getcookiejar-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      getCookieJar(): array
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clearcookies-self" class="md-nav__link">
+    <span class="md-ellipsis">
+      clearCookies(): self
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1543,13 +1584,17 @@
 <h3 id="getpostputpatchdeleteheadoptionsstring-uri-array-options-response"><code>get|post|put|patch|delete|head|options(string $uri, array $options = []): Response</code><a class="headerlink" href="#getpostputpatchdeleteheadoptionsstring-uri-array-options-response" title="Permanent link">&para;</a></h3>
 <p>Envia uma requisição.</p>
 <h3 id="requeststring-method-string-uri-array-options-response"><code>request(string $method, string $uri, array $options = []): Response</code><a class="headerlink" href="#requeststring-method-string-uri-array-options-response" title="Permanent link">&para;</a></h3>
-<p>Opções: <code>headers</code>, <code>query</code>, <code>json</code>, <code>form_params</code>, <code>files</code>, <code>body</code>.</p>
+<p>Opções: <code>headers</code>, <code>query</code>, <code>json</code>, <code>form_params</code>, <code>files</code>, <code>body</code>, <code>cookies</code>.</p>
 <h3 id="withheadersarray-headers-self"><code>withHeaders(array $headers): self</code><a class="headerlink" href="#withheadersarray-headers-self" title="Permanent link">&para;</a></h3>
 <p>Headers para todas as próximas requisições.</p>
 <h3 id="resetheaders-self"><code>resetHeaders(): self</code><a class="headerlink" href="#resetheaders-self" title="Permanent link">&para;</a></h3>
 <p>Remove esses headers.</p>
 <h3 id="showoutputbool-show-true-self"><code>showOutput(bool $show = true): self</code><a class="headerlink" href="#showoutputbool-show-true-self" title="Permanent link">&para;</a></h3>
 <p>Deixa a saída das rotas aparecer.</p>
+<h3 id="getcookiejar-array"><code>getCookieJar(): array</code><a class="headerlink" href="#getcookiejar-array" title="Permanent link">&para;</a></h3>
+<p>Os cookies que o cliente guarda.</p>
+<h3 id="clearcookies-self"><code>clearCookies(): self</code><a class="headerlink" href="#clearcookies-self" title="Permanent link">&para;</a></h3>
+<p>Esquece todos.</p>
 
 
 

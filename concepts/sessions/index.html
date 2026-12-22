@@ -1415,6 +1415,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1551,16 +1574,23 @@ Make that first call before any output: a session cannot start after headers are
 <div class="highlight"><pre><span></span><code><span class="x">Session::remove('user_id');</span>
 <span class="x">Session::regenerate();</span>
 </code></pre></div>
-<p>To erase everything, clear <code>$_SESSION = [];</code> after any <code>Session</code> call.</p>
+<p>Or erase the whole session at once, which also gives a new ID. You can still flash a message
+afterwards:</p>
+<div class="highlight"><pre><span></span><code><span class="x">Session::destroy();</span>
+<span class="x">Session::flash('message', 'You signed out');</span>
+</code></pre></div>
 <h2 id="cookie-settings">Cookie settings<a class="headerlink" href="#cookie-settings" title="Permanent link">&para;</a></h2>
-<p>PHP controls the session cookie. Configure it before the session starts, typically at the top of
-<code>index.php</code>:</p>
+<p>The session cookie is <code>HttpOnly</code> and <code>SameSite=Lax</code> unless you configured stricter values. Add
+<code>secure</code> yourself when the site uses HTTPS. Configure it before the session starts, typically at
+the top of <code>index.php</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="x">session_set_cookie_params([</span>
 <span class="x">    'httponly' =&gt; true,     // JavaScript cannot read it</span>
 <span class="x">    'secure' =&gt; true,       // only over HTTPS</span>
 <span class="x">    'samesite' =&gt; 'Lax',    // not sent with cross-site form posts</span>
 <span class="x">]);</span>
 </code></pre></div>
+<p>To opt out of these defaults, for example when another site must send the cookie back to yours,
+call <code>session_start()</code> with your own options before using <code>Session</code>.</p>
 <h2 id="locking">Locking<a class="headerlink" href="#locking" title="Permanent link">&para;</a></h2>
 <p>PHP locks the session while a request uses it, so parallel requests from one visitor wait in
 line. Before slow work, release it:</p>

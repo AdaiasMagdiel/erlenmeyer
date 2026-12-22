@@ -1439,6 +1439,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1561,7 +1584,8 @@ invokable object. See <a href="../../guides/project-layout/">Organizing a projec
 <span class="x">$app-&gt;any('/webhook', $webhook);                      // all of them</span>
 </code></pre></div>
 <p><code>GET</code> also answers <code>HEAD</code>, unless you register a <code>HEAD</code> route for the same path.</p>
-<p>A path that exists only for another method answers <strong>404</strong>, not 405.</p>
+<p>A path that exists only for other methods answers <strong>405</strong> with an <code>Allow</code> header. Change the page
+with <code>set405Handler()</code>. Global middleware runs before it.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p>Names in square brackets capture part of the path:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$app-&gt;get('/posts/[year]/[slug]', function ($req, $res, $params) {</span>

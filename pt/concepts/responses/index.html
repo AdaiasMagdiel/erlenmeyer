@@ -1442,6 +1442,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1591,11 +1614,13 @@ caminhos locais:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$res-&gt;withCookie('tema', 'escuro', time() + 86400 * 30, secure: true, httpOnly: false);</span>
 <span class="x">$res-&gt;withCookie('tema', '', 1);                  // apagar: uma data no passado</span>
 </code></pre></div>
-<p>Os argumentos são <code>name, value, expire, path, domain, secure, httpOnly</code>. Leia cookies em
+<p>Os argumentos são <code>name, value, expire, path, domain, secure, httpOnly, sameSite</code>. Leia cookies em
 <code>$_COOKIE</code>.</p>
-<p><code>withCookie()</code> não define <code>SameSite</code>. Quando precisar, use o <code>setcookie()</code> do PHP:
-<code>setcookie($nome, $valor, ['samesite' =&gt; 'Lax', ...])</code>. Para o cookie de sessão, veja
-<a href="../sessions/#cookie-settings">Sessões</a>.</p>
+<p><code>sameSite</code> controla se o cookie acompanha requisições iniciadas por outros sites:</p>
+<div class="highlight"><pre><span></span><code><span class="x">$res-&gt;withCookie('prefs', 'compacto', secure: true, sameSite: 'Lax');</span>
+</code></pre></div>
+<p><code>'Strict'</code> nunca envia, <code>'Lax'</code> envia quando o visitante segue um link, e <code>'None'</code> sempre envia e
+exige <code>secure</code>. Para o cookie de sessão, veja <a href="../sessions/#cookie-settings">Sessões</a>.</p>
 <h2 id="arquivos">Arquivos<a class="headerlink" href="#arquivos" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="x">$res-&gt;withFile(__DIR__ . '/../storage/nota.pdf');   // baixa como anexo</span>
 <span class="x">$res-&gt;removeHeader('Content-Disposition');          // ou exibe no navegador</span>

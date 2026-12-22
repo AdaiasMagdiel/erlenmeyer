@@ -1397,6 +1397,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1523,7 +1546,8 @@ sem rota <code>OPTIONS</code>:</p>
 <span class="x">});</span>
 </code></pre></div>
 <p><code>'origin' =&gt; '*'</code> libera qualquer site. Serve para dados públicos, e o navegador recusa essa opção
-junto com <code>'credentials' =&gt; true</code>, necessária só se o navegador precisar mandar cookies.</p>
+junto com <code>'credentials' =&gt; true</code>, necessária só se o navegador precisar mandar cookies. Com <code>'*'</code>, o header de credenciais não
+é enviado e uma linha vai para o log.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Um <a href="../../concepts/routing/#unknown-paths">fallback handler</a> pula o middleware global, então

@@ -1393,6 +1393,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#set405handlercallable-action-void" class="md-nav__link">
+    <span class="md-ellipsis">
+      set405Handler(callable $action): void
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#setfallbackhandlercallable-action-void" class="md-nav__link">
     <span class="md-ellipsis">
       setFallbackHandler(callable $action): void
@@ -1524,6 +1533,29 @@
   
   <span class="md-ellipsis">
     Session
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
     
   </span>
   
@@ -1673,6 +1705,8 @@
 <p>Adds a middleware to every route and to the 404 handler.</p>
 <h3 id="set404handlercallable-action-void"><code>set404Handler(callable $action): void</code><a class="headerlink" href="#set404handlercallable-action-void" title="Permanent link">&para;</a></h3>
 <p>Called with <code>($req, $res, $params)</code> when nothing matches.</p>
+<h3 id="set405handlercallable-action-void"><code>set405Handler(callable $action): void</code><a class="headerlink" href="#set405handlercallable-action-void" title="Permanent link">&para;</a></h3>
+<p>Called when the path has routes only for other methods. The <code>Allow</code> header is already set.</p>
 <h3 id="setfallbackhandlercallable-action-void"><code>setFallbackHandler(callable $action): void</code><a class="headerlink" href="#setfallbackhandlercallable-action-void" title="Permanent link">&para;</a></h3>
 <p>Replaces the 404 handler. Global middleware does not run before it.</p>
 <h3 id="setexceptionhandlerstring-throwableclass-callable-handler-void"><code>setExceptionHandler(string $throwableClass, callable $handler): void</code><a class="headerlink" href="#setexceptionhandlerstring-throwableclass-callable-handler-void" title="Permanent link">&para;</a></h3>

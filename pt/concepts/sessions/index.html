@@ -1415,6 +1415,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1553,16 +1576,23 @@ enviados.</p>
 <div class="highlight"><pre><span></span><code><span class="x">Session::remove('user_id');</span>
 <span class="x">Session::regenerate();</span>
 </code></pre></div>
-<p>Para apagar tudo, faça <code>$_SESSION = [];</code> depois de qualquer chamada a <code>Session</code>.</p>
+<p>Ou apague a sessão inteira de uma vez, o que também gera um novo ID. Ainda dá para registrar uma
+mensagem depois:</p>
+<div class="highlight"><pre><span></span><code><span class="x">Session::destroy();</span>
+<span class="x">Session::flash('mensagem', 'Você saiu');</span>
+</code></pre></div>
 <h2 id="cookie-settings">Configuração do cookie<a class="headerlink" href="#cookie-settings" title="Permanent link">&para;</a></h2>
-<p>Quem controla o cookie de sessão é o PHP. Configure antes de a sessão começar, normalmente no
-topo do <code>index.php</code>:</p>
+<p>O cookie de sessão sai como <code>HttpOnly</code> e <code>SameSite=Lax</code>, a menos que você configure valores mais
+restritos. Acrescente <code>secure</code> quando o site usar HTTPS. Configure antes de a sessão começar,
+normalmente no topo do <code>index.php</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="x">session_set_cookie_params([</span>
 <span class="x">    'httponly' =&gt; true,     // o JavaScript não lê</span>
 <span class="x">    'secure' =&gt; true,       // só em HTTPS</span>
 <span class="x">    'samesite' =&gt; 'Lax',    // não vai em envios de formulário de outros sites</span>
 <span class="x">]);</span>
 </code></pre></div>
+<p>Para não usar esses padrões, por exemplo quando outro site precisa devolver o cookie ao seu,
+chame <code>session_start()</code> com as suas opções antes de usar <code>Session</code>.</p>
 <h2 id="trava">Trava<a class="headerlink" href="#trava" title="Permanent link">&para;</a></h2>
 <p>O PHP trava a sessão enquanto uma requisição a usa, então requisições paralelas do mesmo
 visitante fazem fila. Antes de um trabalho demorado, libere:</p>

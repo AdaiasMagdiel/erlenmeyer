@@ -1327,6 +1327,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1470,7 +1493,7 @@ repetir o <code>&lt;head&gt;</code>.</p>
 <span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
     <span class="cp">&lt;?php</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$userId</span><span class="p">)</span><span class="o">:</span> <span class="cp">?&gt;</span>
         <span class="p">&lt;</span><span class="nt">form</span> <span class="na">method</span><span class="o">=</span><span class="s">"post"</span> <span class="na">action</span><span class="o">=</span><span class="s">"/logout"</span><span class="p">&gt;</span>
-            <span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"hidden"</span> <span class="na">name</span><span class="o">=</span><span class="s">"csrf"</span> <span class="na">value</span><span class="o">=</span><span class="s">"</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">e</span><span class="p">(</span><span class="nx">csrfToken</span><span class="p">())</span> <span class="cp">?&gt;</span><span class="s">"</span><span class="p">&gt;</span>
+            <span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">\AdaiasMagdiel\Erlenmeyer\Csrf</span><span class="o">::</span><span class="na">field</span><span class="p">()</span> <span class="cp">?&gt;</span>
             <span class="p">&lt;</span><span class="nt">button</span><span class="p">&gt;</span>Sign out<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
         <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
     <span class="cp">&lt;?php</span> <span class="k">endif</span> <span class="cp">?&gt;</span>

@@ -1397,6 +1397,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1523,7 +1546,8 @@ paths without an <code>OPTIONS</code> route:</p>
 <span class="x">});</span>
 </code></pre></div>
 <p><code>'origin' =&gt; '*'</code> allows any site. It is fine for public data, and browsers refuse it together
-with <code>'credentials' =&gt; true</code>, which you need only if the browser must send cookies.</p>
+with <code>'credentials' =&gt; true</code>, which you need only if the browser must send cookies. With <code>'*'</code>, the credentials header
+is not sent and a line is written to the log.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>A <a href="../../concepts/routing/#unknown-paths">fallback handler</a> skips global middleware, so it

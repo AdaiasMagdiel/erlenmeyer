@@ -1296,6 +1296,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#allowedmethodsstring-uri-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      allowedMethods(string $uri): array
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#redirectstring-from-string-to-bool-permanent-false-void" class="md-nav__link">
     <span class="md-ellipsis">
       redirect(string $from, string $to, bool $permanent = false): void
@@ -1386,6 +1395,29 @@
   
   <span class="md-ellipsis">
     Session
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
     
   </span>
   
@@ -1513,6 +1545,8 @@
 <h2 id="metodos">Métodos<a class="headerlink" href="#metodos" title="Permanent link">&para;</a></h2>
 <h3 id="addstring-method-string-route-callable-action-array-middlewares-void"><code>add(string $method, string $route, callable $action, array $middlewares = []): void</code><a class="headerlink" href="#addstring-method-string-route-callable-action-array-middlewares-void" title="Permanent link">&para;</a></h3>
 <p>Registra uma rota. <code>[nome]</code> casa com qualquer caractere exceto <code>/</code>. Lança <code>InvalidArgumentException</code> para método desconhecido.</p>
+<h3 id="allowedmethodsstring-uri-array"><code>allowedMethods(string $uri): array</code><a class="headerlink" href="#allowedmethodsstring-uri-array" title="Permanent link">&para;</a></h3>
+<p>Os métodos que têm rota para o caminho.</p>
 <h3 id="redirectstring-from-string-to-bool-permanent-false-void"><code>redirect(string $from, string $to, bool $permanent = false): void</code><a class="headerlink" href="#redirectstring-from-string-to-bool-permanent-false-void" title="Permanent link">&para;</a></h3>
 <p>Registra um redirecionamento.</p>
 <h3 id="matchstring-method-string-uri-array"><code>match(string $method, string $uri): ?array</code><a class="headerlink" href="#matchstring-method-string-uri-array" title="Permanent link">&para;</a></h3>

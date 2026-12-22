@@ -1433,6 +1433,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1652,9 +1675,9 @@ IP do <em>proxy</em>. Informe que o proxy é confiável para o IP real ser lido 
 </code></pre></div>
 <p>Nunca confie em um IP que você não controla. Veja
 <a href="../../concepts/requests/#behind-a-proxy">Requisições</a>.</p>
-<p><strong>Detecção de HTTPS.</strong> <code>Request::isSecure()</code> confere <code>$_SERVER['HTTPS']</code> e
-<code>$_SERVER['SERVER_PORT']</code>, que não refletem a realidade quando o TLS termina no proxy. O
-<code>php_fastcgi</code> do Caddy define isso corretamente; no Nginx ou em FastCGI próprio, use
+<p><strong>Detecção de HTTPS.</strong> <code>Request::isSecure()</code> lê o <code>X-Forwarded-Proto</code> de um proxy confiável, então
+a linha acima basta se o seu proxy enviar esse header. Caso contrário, confere
+<code>$_SERVER['HTTPS']</code> e a porta; com FastCGI atrás de um proxy que termina o TLS, use
 <code>fastcgi_param HTTPS on;</code>.</p>
 <hr />
 <h2 id="lista-de-conferencia-de-producao">Lista de conferência de produção<a class="headerlink" href="#lista-de-conferencia-de-producao" title="Permanent link">&para;</a></h2>

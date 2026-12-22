@@ -1393,6 +1393,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#set405handlercallable-action-void" class="md-nav__link">
+    <span class="md-ellipsis">
+      set405Handler(callable $action): void
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#setfallbackhandlercallable-action-void" class="md-nav__link">
     <span class="md-ellipsis">
       setFallbackHandler(callable $action): void
@@ -1524,6 +1533,29 @@
   
   <span class="md-ellipsis">
     Session
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
     
   </span>
   
@@ -1673,6 +1705,8 @@
 <p>Adiciona um middleware a todas as rotas e ao handler de 404.</p>
 <h3 id="set404handlercallable-action-void"><code>set404Handler(callable $action): void</code><a class="headerlink" href="#set404handlercallable-action-void" title="Permanent link">&para;</a></h3>
 <p>Chamado com <code>($req, $res, $params)</code> quando nada casa.</p>
+<h3 id="set405handlercallable-action-void"><code>set405Handler(callable $action): void</code><a class="headerlink" href="#set405handlercallable-action-void" title="Permanent link">&para;</a></h3>
+<p>Chamado quando o caminho só tem rotas para outros métodos. O header <code>Allow</code> já está definido.</p>
 <h3 id="setfallbackhandlercallable-action-void"><code>setFallbackHandler(callable $action): void</code><a class="headerlink" href="#setfallbackhandlercallable-action-void" title="Permanent link">&para;</a></h3>
 <p>Substitui o handler de 404. O middleware global não roda antes dele.</p>
 <h3 id="setexceptionhandlerstring-throwableclass-callable-handler-void"><code>setExceptionHandler(string $throwableClass, callable $handler): void</code><a class="headerlink" href="#setexceptionhandlerstring-throwableclass-callable-handler-void" title="Permanent link">&para;</a></h3>

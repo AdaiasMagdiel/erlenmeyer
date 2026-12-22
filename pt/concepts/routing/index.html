@@ -1439,6 +1439,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1562,7 +1585,8 @@ ou um objeto invocável. Para controllers, veja
 <span class="x">$app-&gt;any('/webhook', $webhook);                      // todos</span>
 </code></pre></div>
 <p><code>GET</code> também responde <code>HEAD</code>, a menos que você registre uma rota <code>HEAD</code> para o mesmo caminho.</p>
-<p>Um caminho que só existe para outro método responde <strong>404</strong>, não 405.</p>
+<p>Um caminho que só existe para outros métodos responde <strong>405</strong> com o header <code>Allow</code>. Troque a página
+com <code>set405Handler()</code>. O middleware global roda antes dela.</p>
 <h2 id="parametros">Parâmetros<a class="headerlink" href="#parametros" title="Permanent link">&para;</a></h2>
 <p>Nomes entre colchetes capturam parte do caminho:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$app-&gt;get('/posts/[ano]/[slug]', function ($req, $res, $params) {</span>

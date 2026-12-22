@@ -1181,6 +1181,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#from-70-to-71" class="md-nav__link">
+    <span class="md-ellipsis">
+      From 7.0 to 7.1
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-6x-to-70" class="md-nav__link">
     <span class="md-ellipsis">
       From 6.x to 7.0
@@ -1379,6 +1388,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1481,6 +1513,17 @@
 
 
 <h1 id="upgrading">Upgrading<a class="headerlink" href="#upgrading" title="Permanent link">&para;</a></h1>
+<h2 id="from-70-to-71">From 7.0 to 7.1<a class="headerlink" href="#from-70-to-71" title="Permanent link">&para;</a></h2>
+<p>Nothing needs rewriting, but check these:</p>
+<ul>
+<li>A path that exists for another method now answers 405 instead of 404.</li>
+<li>The session cookie is <code>HttpOnly</code> and <code>SameSite=Lax</code> by default. If another site must post back to
+  yours with the session, such as a payment or single sign-on return, start the session yourself
+  with <code>'cookie_samesite' =&gt; 'None'</code> and <code>'cookie_secure' =&gt; true</code>.</li>
+<li><code>ErlenClient</code> keeps cookies and turns warnings into errors, so a test may now fail where the
+  real application would too.</li>
+<li><code>setCORS()</code> no longer sends credentials with a <code>'*'</code> origin.</li>
+</ul>
 <h2 id="from-6x-to-70">From 6.x to 7.0<a class="headerlink" href="#from-6x-to-70" title="Permanent link">&para;</a></h2>
 <p>Update the constraint in <code>composer.json</code>:</p>
 <div class="highlight"><pre><span></span><code>composer<span class="w"> </span>require<span class="w"> </span>adaiasmagdiel/erlenmeyer:^7.0

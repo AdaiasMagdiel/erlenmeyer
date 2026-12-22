@@ -1510,9 +1510,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#withcookiestring-name-string-value-int-expire-0-string-path-string-domain-bool-secure-false-bool-httponly-true-self" class="md-nav__link">
+  <a href="#withcookiestring-name-string-value-int-expire-0-string-path-string-domain-bool-secure-false-bool-httponly-true-string-samesite-null-self" class="md-nav__link">
     <span class="md-ellipsis">
-      withCookie(string $name, string $value, int $expire = 0, string $path = '/', string $domain = '', bool $secure = false, bool $httpOnly = true): self
+      withCookie(string $name, string $value, int $expire = 0, string $path = '/', string $domain = '', bool $secure = false, bool $httpOnly = true, ?string $sameSite = null): self
     </span>
   </a>
   
@@ -1614,6 +1614,29 @@
   
   <span class="md-ellipsis">
     Session
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
     
   </span>
   
@@ -1776,8 +1799,8 @@
 <p>Sets <code>Content-Type</code>.</p>
 <h3 id="getcontenttype-string"><code>getContentType(): string</code><a class="headerlink" href="#getcontenttype-string" title="Permanent link">&para;</a></h3>
 <p>The last value set with <code>setContentType()</code>.</p>
-<h3 id="withcookiestring-name-string-value-int-expire-0-string-path-string-domain-bool-secure-false-bool-httponly-true-self"><code>withCookie(string $name, string $value, int $expire = 0, string $path = '/', string $domain = '', bool $secure = false, bool $httpOnly = true): self</code><a class="headerlink" href="#withcookiestring-name-string-value-int-expire-0-string-path-string-domain-bool-secure-false-bool-httponly-true-self" title="Permanent link">&para;</a></h3>
-<p>Adds a cookie. <code>$expire</code> is a Unix time; 0 lasts for the browser session. No <code>SameSite</code>.</p>
+<h3 id="withcookiestring-name-string-value-int-expire-0-string-path-string-domain-bool-secure-false-bool-httponly-true-string-samesite-null-self"><code>withCookie(string $name, string $value, int $expire = 0, string $path = '/', string $domain = '', bool $secure = false, bool $httpOnly = true, ?string $sameSite = null): self</code><a class="headerlink" href="#withcookiestring-name-string-value-int-expire-0-string-path-string-domain-bool-secure-false-bool-httponly-true-string-samesite-null-self" title="Permanent link">&para;</a></h3>
+<p>Adds a cookie. <code>$expire</code> is a Unix time; 0 lasts for the browser session. <code>sameSite</code> is <code>Lax</code>, <code>Strict</code> or <code>None</code>.</p>
 <h3 id="getcookies-array"><code>getCookies(): array</code><a class="headerlink" href="#getcookies-array" title="Permanent link">&para;</a></h3>
 <p>The <code>Set-Cookie</code> values added.</p>
 <h3 id="setcorsarray-options-string-requestorigin-null-self"><code>setCORS(array $options, ?string $requestOrigin = null): self</code><a class="headerlink" href="#setcorsarray-options-string-requestorigin-null-self" title="Permanent link">&para;</a></h3>

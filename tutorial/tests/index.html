@@ -1379,6 +1379,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1485,6 +1508,7 @@
 server. These are the real tests of this tutorial, written with <a href="https://pestphp.com">Pest</a>:</p>
 <div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
 
+<span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Csrf</span><span class="p">;</span>
 <span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Session</span><span class="p">;</span>
 <span class="k">use</span> <span class="nx">AdaiasMagdiel\Erlenmeyer\Testing\ErlenClient</span><span class="p">;</span>
 
@@ -1496,7 +1520,7 @@ server. These are the real tests of this tutorial, written with <a href="https:/
     <span class="nv">$app</span> <span class="o">=</span> <span class="k">require</span> <span class="nb">dirname</span><span class="p">(</span><span class="no">__DIR__</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">.</span> <span class="s1">'/examples/notes/src/app.php'</span><span class="p">;</span>
     <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">client</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">ErlenClient</span><span class="p">(</span><span class="nv">$app</span><span class="p">(</span><span class="s1">':memory:'</span><span class="p">));</span>
     <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">post</span> <span class="o">=</span> <span class="nx">fn</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$uri</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$data</span> <span class="o">=</span> <span class="p">[])</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">client</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span><span class="nv">$uri</span><span class="p">,</span> <span class="p">[</span>
-        <span class="s1">'form_params'</span> <span class="o">=&gt;</span> <span class="nv">$data</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'csrf'</span> <span class="o">=&gt;</span> <span class="nx">csrfToken</span><span class="p">()],</span>
+        <span class="s1">'form_params'</span> <span class="o">=&gt;</span> <span class="nv">$data</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'_csrf'</span> <span class="o">=&gt;</span> <span class="nx">Csrf</span><span class="o">::</span><span class="na">token</span><span class="p">()],</span>
     <span class="p">]);</span>
     <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">signIn</span> <span class="o">=</span> <span class="k">function</span> <span class="p">(</span><span class="nx">string</span> <span class="nv">$email</span><span class="p">)</span> <span class="p">{</span>
         <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">)(</span><span class="s1">'/register'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'email'</span> <span class="o">=&gt;</span> <span class="nv">$email</span><span class="p">,</span> <span class="s1">'password'</span> <span class="o">=&gt;</span> <span class="s1">'long-enough'</span><span class="p">]);</span>

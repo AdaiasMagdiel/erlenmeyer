@@ -1433,6 +1433,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/Csrf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Csrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/ExceptionHandler/" class="md-nav__link">
         
   
@@ -1584,8 +1607,10 @@
 <span class="x">$response-&gt;getCookies();</span>
 </code></pre></div>
 <h2 id="sessions-between-tests">Sessions between tests<a class="headerlink" href="#sessions-between-tests" title="Permanent link">&para;</a></h2>
-<p>Requests of one test share <code>$_SESSION</code>, so signing in carries over. Cookies are not stored.
-Clear the session so tests do not affect each other:</p>
+<p>Requests of one test share <code>$_SESSION</code>, so signing in carries over. Each client also keeps the
+cookies it receives and sends them back; see them with <code>getCookieJar()</code>, drop them with
+<code>clearCookies()</code>, or send one with the <code>cookies</code> option. Clear the session so tests do not affect
+each other:</p>
 <div class="highlight"><pre><span></span><code><span class="x">beforeEach(function () {</span>
 <span class="x">    AdaiasMagdiel\Erlenmeyer\Session::has('start');   // makes sure it exists</span>
 <span class="x">    $_SESSION = [];</span>
@@ -1595,8 +1620,8 @@ Clear the session so tests do not affect each other:</p>
 <p>A test of an error page sees what a visitor sees, without the message. To see why a test got a
 500, call <code>$app-&gt;setDebug()</code> in the test, or read the log.</p>
 <h2 id="what-differs-from-a-real-server">What differs from a real server<a class="headerlink" href="#what-differs-from-a-real-server" title="Permanent link">&para;</a></h2>
-<p><code>ErlenClient</code> calls <code>App::handle()</code>, not <code>run()</code>: PHP warnings are not turned into exceptions,
-and real headers are not sent. Keep one manual check of important flows in a browser.</p>
+<p>Warnings become exceptions, as on a real server. <code>ErlenClient</code> calls <code>App::handle()</code>, not
+<code>run()</code>: real headers are not sent and fatal errors are not caught. Keep one manual check of important flows in a browser.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <p><a href="../../tutorial/tests/">Tutorial tests</a> · <a href="../../reference/Testing/ErlenClient/">ErlenClient reference</a></p>
 
