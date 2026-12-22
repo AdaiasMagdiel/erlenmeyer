@@ -999,6 +999,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#setdebugbool-debug-true-void" class="md-nav__link">
+    <span class="md-ellipsis">
+      setDebug(bool $debug = true): void
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#settrustedproxiesarray-ips-void" class="md-nav__link">
     <span class="md-ellipsis">
       setTrustedProxies(array $ips): void
@@ -1758,6 +1767,10 @@ It provides routing, middleware, and error management.</p>
 and registers default 404 and 500 handlers. Takes no parameters.</p>
 <hr />
 <h2 id="public-methods">Public Methods<a class="headerlink" href="#public-methods" title="Permanent link">&para;</a></h2>
+<h3 id="setdebugbool-debug-true-void"><code>setDebug(bool $debug = true): void</code><a class="headerlink" href="#setdebugbool-debug-true-void" title="Permanent link">&para;</a></h3>
+<p>Shows the error message on the default 500 and fatal error pages. It is off by default, and the
+details only go to PHP's error log. Turn it on for local development only.</p>
+<hr />
 <h3 id="settrustedproxiesarray-ips-void"><code>setTrustedProxies(array $ips): void</code><a class="headerlink" href="#settrustedproxiesarray-ips-void" title="Permanent link">&para;</a></h3>
 <p>Sets the list of proxy IPs trusted to set <code>X-Forwarded-For</code>. When the immediate connecting
 peer (<code>REMOTE_ADDR</code>) is in this list, <code>Request::getIp()</code> resolves the client IP from that

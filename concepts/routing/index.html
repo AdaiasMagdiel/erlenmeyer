@@ -1343,7 +1343,7 @@ Each route maps an HTTP method and a URI pattern to a callable handler:</p>
 <p>Under the hood, routes are stored internally as regular expressions, allowing Erlenmeyer to support dynamic parameters and even fallback routes.</p>
 <hr />
 <h2 id="dynamic-parameters">Dynamic parameters<a class="headerlink" href="#dynamic-parameters" title="Permanent link">&para;</a></h2>
-<p>Parameters are enclosed in square brackets <code>[]</code>, and are automatically converted into named regex groups:</p>
+<p>Parameters are enclosed in square brackets <code>[]</code>, and match any characters up to the next <code>/</code>. Values arrive already URL-decoded:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$app-&gt;get('/users/[id]', function ($req, $res, $params) {</span>
 <span class="x">    $res-&gt;withJson(['id' =&gt; $params-&gt;id])-&gt;send();</span>
 <span class="x">});</span>
@@ -1353,8 +1353,17 @@ Each route maps an HTTP method and a URI pattern to a callable handler:</p>
 <span class="x">    =&gt; $res-&gt;withJson($p)-&gt;send());</span>
 </code></pre></div>
 <p>Internally, <code>/users/[id]</code> becomes:</p>
-<div class="highlight"><pre><span></span><code>/^\/users\/([a-zA-Z0-9\.\-_]+)$/
+<div class="highlight"><pre><span></span><code>#^/users/([^\/]+)$#D
 </code></pre></div>
+<p>Parameters can also be part of a segment, as in <code>/files/report-[year].pdf</code>. Everything outside
+the brackets is matched literally. An encoded slash (<code>%2F</code>) stays encoded, so a parameter never
+contains <code>/</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Validate parameters</p>
+<p>A parameter is user input and may contain any other character, including spaces, <code>&lt;</code> and <code>..</code>.
+Validate it for your use, and escape it before printing it as HTML.</p>
+</div>
+<p>A <code>GET</code> route also answers <code>HEAD</code> requests, unless you register a <code>HEAD</code> route for the same path.</p>
 <hr />
 <h2 id="route-methods">Route methods<a class="headerlink" href="#route-methods" title="Permanent link">&para;</a></h2>
 <p>You can register routes for any HTTP verb, or for multiple ones at once:</p>

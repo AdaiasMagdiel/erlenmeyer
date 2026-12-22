@@ -1333,8 +1333,9 @@ all while keeping things clear and explicit.</p>
 <h2 id="default-behavior">🧩 Default Behavior<a class="headerlink" href="#default-behavior" title="Permanent link">&para;</a></h2>
 <p>By default, Erlenmeyer catches all uncaught exceptions and displays a simple HTML error page:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>500 Internal Server Error<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Error: [message]<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
 </code></pre></div>
+<p>The exception is written to PHP's error log. The message is not shown to the client; during local
+development, call <code>$app-&gt;setDebug()</code> to see it on the page.</p>
 <p>If no route matches the request, the framework automatically runs the <strong>404 handler</strong> —
 which is also customizable.</p>
 <hr />

@@ -1435,18 +1435,6 @@ The <code>App</code> class instantiates and owns the router internally — you d
 <td><code>array</code></td>
 <td>Registered redirect rules.</td>
 </tr>
-<tr>
-<td><code>$routePattern</code></td>
-<td>private</td>
-<td><code>string</code></td>
-<td>Regex to detect dynamic parameters in routes.</td>
-</tr>
-<tr>
-<td><code>$paramPattern</code></td>
-<td>private</td>
-<td><code>string</code></td>
-<td>Replacement pattern for parameter capture groups.</td>
-</tr>
 </tbody>
 </table>
 <hr />
@@ -1474,7 +1462,7 @@ The <code>App</code> class instantiates and owns the router internally — you d
 <tr>
 <td><code>$route</code></td>
 <td><code>string</code></td>
-<td>Route pattern. Supports dynamic segments using <code>[param]</code> syntax.</td>
+<td>Route pattern. <code>[param]</code> matches any characters except <code>/</code>.</td>
 </tr>
 <tr>
 <td><code>$action</code></td>

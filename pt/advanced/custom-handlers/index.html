@@ -1343,8 +1343,9 @@
 <h2 id="2-global-fallback-exception-handler">2. Global (Fallback) Exception Handler<a class="headerlink" href="#2-global-fallback-exception-handler" title="Permanent link">&para;</a></h2>
 <p>By default, Erlenmeyer defines a generic 500 handler:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$app-&gt;setExceptionHandler(Throwable::class, function ($req, $res, $e) {</span>
+<span class="x">    error_log((string) $e);</span>
 <span class="x">    $res-&gt;setStatusCode(500)</span>
-<span class="x">        -&gt;withHtml("&lt;h1&gt;500 Internal Server Error&lt;/h1&gt;&lt;p&gt;Error: {$e-&gt;getMessage()}&lt;/p&gt;")</span>
+<span class="x">        -&gt;withHtml("&lt;h1&gt;500 Internal Server Error&lt;/h1&gt;")</span>
 <span class="x">        -&gt;send();</span>
 <span class="x">});</span>
 </code></pre></div>

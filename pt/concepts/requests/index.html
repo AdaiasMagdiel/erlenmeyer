@@ -1423,10 +1423,10 @@ rate limiting, audit logs, or IP-based access rules.</p>
 allowed to set that header:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$app-&gt;setTrustedProxies(['10.0.0.1']); // your proxy's IP</span>
 </code></pre></div>
-<p>Once <code>REMOTE_ADDR</code> matches an entry in that list, <code>getIp()</code> reads the client IP from the
-leftmost address in <code>X-Forwarded-For</code> (the originating client, per the standard proxy chain
-convention) instead of <code>REMOTE_ADDR</code>. With no trusted proxies configured (the default),
-<code>X-Forwarded-For</code> is ignored entirely.</p>
+<p>Once <code>REMOTE_ADDR</code> matches an entry in that list, <code>getIp()</code> reads <code>X-Forwarded-For</code> from right to
+left, skipping your trusted proxies, and returns the first other address. Anything further left may
+have been written by the client. If requests pass through more than one proxy, list all of them.
+With no trusted proxies configured (the default), <code>X-Forwarded-For</code> is ignored entirely.</p>
 <p>See <a href="../../guides/deployment/#behind-a-reverse-proxy-trusted-ips-and-https-detection">Guides → Deploying to Production</a>
 for the Nginx/Traefik/Caddy setups where this actually comes up.</p>
 <hr />

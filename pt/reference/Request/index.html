@@ -1895,7 +1895,7 @@ Supports <code>_method</code> override via POST or <code>X-HTTP-Method-Override<
 <h3 id="getip-string"><code>getIp(): ?string</code><a class="headerlink" href="#getip-string" title="Permanent link">&para;</a></h3>
 <p>Returns the detected client IP address. Defaults to <code>REMOTE_ADDR</code>. If <code>REMOTE_ADDR</code> is in
 the list configured via <a href="#settrustedproxiesarray-ips-void"><code>setTrustedProxies()</code></a>, the IP
-is instead read from the leftmost address in <code>X-Forwarded-For</code>. With no trusted proxies
+is instead the rightmost address in <code>X-Forwarded-For</code> that is not a trusted proxy. With no trusted proxies
 configured, <code>X-Forwarded-For</code> is never consulted — this prevents a client from spoofing its
 IP simply by sending that header.</p>
 <p><strong>Returns:</strong> <code>?string</code> – IP address or <code>null</code>.</p>

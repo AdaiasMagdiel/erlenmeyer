@@ -1538,13 +1538,13 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#setcorsarray-options-self" class="md-nav__link">
+  <a href="#setcorsarray-options-string-requestorigin-null-self" class="md-nav__link">
     <span class="md-ellipsis">
-      setCORS(array $options): self
+      setCORS(array $options, ?string $requestOrigin = null): self
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="setCORS(array $options): self">
+    <nav class="md-nav" aria-label="setCORS(array $options, ?string $requestOrigin = null): self">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2300,7 +2300,7 @@ including HTML, JSON, plain text, files, and templates.</p>
 <p><strong>Returns:</strong> <code>self</code><br />
 <strong>Throws:</strong> <code>RuntimeException</code> – If the file is not readable.</p>
 <hr />
-<h3 id="setcorsarray-options-self"><code>setCORS(array $options): self</code><a class="headerlink" href="#setcorsarray-options-self" title="Permanent link">&para;</a></h3>
+<h3 id="setcorsarray-options-string-requestorigin-null-self"><code>setCORS(array $options, ?string $requestOrigin = null): self</code><a class="headerlink" href="#setcorsarray-options-string-requestorigin-null-self" title="Permanent link">&para;</a></h3>
 <p>Configures <strong>Cross-Origin Resource Sharing (CORS)</strong> headers.</p>
 <h4 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h4>
 <table>
@@ -2339,6 +2339,9 @@ including HTML, JSON, plain text, files, and templates.</p>
 </tr>
 </tbody>
 </table>
+<p>When <code>origin</code> is a list, the response carries the caller's origin if it is in the list, plus
+<code>Vary: Origin</code>. The caller's origin comes from <code>$requestOrigin</code>, or from the <code>Origin</code> header PHP
+received. Pass <code>$req-&gt;getHeader('Origin')</code> when testing with <code>ErlenClient</code>.</p>
 <p><strong>Returns:</strong> <code>self</code><br />
 <strong>Throws:</strong> <code>RuntimeException</code> – If the response has already been sent.</p>
 <hr />
