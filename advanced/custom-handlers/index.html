@@ -1320,7 +1320,7 @@
 <span class="x">    $res-&gt;setStatusCode(400)</span>
 <span class="x">        -&gt;withJson([</span>
 <span class="x">            'error' =&gt; 'Invalid type',</span>
-<span class="x">            'message' =&gt; $e-&gt;getMessage(),</span>
+<span class="x">            'message' =&gt; 'Something went wrong',</span>
 <span class="x">        ])</span>
 <span class="x">        -&gt;send();</span>
 <span class="x">});</span>
@@ -1330,7 +1330,7 @@
 
 <span class="x">$app-&gt;setExceptionHandler(ValidationException::class, function ($req, $res, $e) {</span>
 <span class="x">    $res-&gt;setStatusCode(422)</span>
-<span class="x">        -&gt;withJson(['error' =&gt; $e-&gt;getMessage()])</span>
+<span class="x">        -&gt;withJson(['error' =&gt; 'Something went wrong'])</span>
 <span class="x">        -&gt;send();</span>
 <span class="x">});</span>
 </code></pre></div>
@@ -1350,7 +1350,7 @@
 <span class="x">    $res-&gt;setStatusCode(500)</span>
 <span class="x">        -&gt;withJson([</span>
 <span class="x">            'status' =&gt; 'error',</span>
-<span class="x">            'message' =&gt; $e-&gt;getMessage(),</span>
+<span class="x">            'message' =&gt; 'Something went wrong',</span>
 <span class="x">        ])</span>
 <span class="x">        -&gt;send();</span>
 <span class="x">});</span>
@@ -1364,7 +1364,7 @@ inside your handlers.</p>
 <span class="x">{</span>
 <span class="x">    $entry = [</span>
 <span class="x">        'timestamp' =&gt; date('c'),</span>
-<span class="x">        'message' =&gt; $e-&gt;getMessage(),</span>
+<span class="x">        'message' =&gt; 'Something went wrong',</span>
 <span class="x">        'file' =&gt; $e-&gt;getFile(),</span>
 <span class="x">        'line' =&gt; $e-&gt;getLine(),</span>
 <span class="x">        'request' =&gt; [</span>
@@ -1395,7 +1395,7 @@ inside your handlers.</p>
 <span class="x">// Handler for validation exceptions</span>
 <span class="x">$app-&gt;setExceptionHandler(ValidationException::class, function ($req, $res, $e) {</span>
 <span class="x">    recordError($e, $req);</span>
-<span class="x">    $res-&gt;setStatusCode(422)-&gt;withJson(['error' =&gt; $e-&gt;getMessage()])-&gt;send();</span>
+<span class="x">    $res-&gt;setStatusCode(422)-&gt;withJson(['error' =&gt; 'Something went wrong'])-&gt;send();</span>
 <span class="x">});</span>
 
 <span class="x">// Global fallback handler</span>

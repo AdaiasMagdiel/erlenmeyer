@@ -1372,7 +1372,7 @@
 </div>
 <p>The <code>Response</code> object in Erlenmeyer gives you full control over what is sent back to the client —<br />
 whether it’s plain text, HTML, JSON, or file downloads.</p>
-<p>It’s designed to be <strong>explicit and immutable</strong>: each method returns the same <code>Response</code> instance,<br />
+<p>It’s designed to be <strong>explicit and fluent</strong>: each method changes and returns the same <code>Response</code> instance,<br />
 allowing for fluent chaining and predictable output.</p>
 <hr />
 <h2 id="sending-basic-responses">Sending Basic Responses<a class="headerlink" href="#sending-basic-responses" title="Permanent link">&para;</a></h2>
@@ -1442,7 +1442,8 @@ and flushes the text directly to the client.</p>
 <span class="x">    $res-&gt;withFile('assets/banner.jpg')-&gt;send();</span>
 <span class="x">});</span>
 </code></pre></div>
-<p>This automatically sets the correct MIME type and streams the file content.</p>
+<p>This automatically sets the MIME type and sends the file as a download. The whole file is loaded into memory, so
+let the web server deliver very large files.</p>
 <hr />
 <h2 id="json-error-helpers">JSON Error Helpers<a class="headerlink" href="#json-error-helpers" title="Permanent link">&para;</a></h2>
 <p>For quick API responses:</p>

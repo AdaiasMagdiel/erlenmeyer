@@ -1371,15 +1371,15 @@ Validate it for your use, and escape it before printing it as HTML.</p>
 <hr />
 <h2 id="route-methods">Route methods<a class="headerlink" href="#route-methods" title="Permanent link">&para;</a></h2>
 <p>You can register routes for any HTTP verb, or for multiple ones at once:</p>
-<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;get('/users', ...);</span>
-<span class="x">$app-&gt;post('/users', ...);</span>
-<span class="x">$app-&gt;put('/users/[id]', ...);</span>
-<span class="x">$app-&gt;delete('/users/[id]', ...);</span>
-<span class="x">$app-&gt;patch('/users/[id]', ...);</span>
+<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;get('/users', $handler);</span>
+<span class="x">$app-&gt;post('/users', $handler);</span>
+<span class="x">$app-&gt;put('/users/[id]', $handler);</span>
+<span class="x">$app-&gt;delete('/users/[id]', $handler);</span>
+<span class="x">$app-&gt;patch('/users/[id]', $handler);</span>
 </code></pre></div>
 <p>Or combine several in one call:</p>
-<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;match(['GET', 'POST'], '/contact', ...);</span>
-<span class="x">$app-&gt;any('/ping', ...); // handles all methods</span>
+<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;match(['GET', 'POST'], '/contact', $handler);</span>
+<span class="x">$app-&gt;any('/ping', $handler); // handles all methods</span>
 </code></pre></div>
 <hr />
 <h2 id="redirects">Redirects<a class="headerlink" href="#redirects" title="Permanent link">&para;</a></h2>
@@ -1435,7 +1435,7 @@ A middleware receives a <code>$next()</code> callback to continue the execution 
 <span class="x">        $res-&gt;withText('Unauthorized')-&gt;setStatusCode(401)-&gt;send();</span>
 <span class="x">        return;</span>
 <span class="x">    }</span>
-<span class="x">    $next($req, $res, new stdClass());</span>
+<span class="x">    $next($req, $res, $params);</span>
 <span class="x">};</span>
 
 <span class="x">$app-&gt;get('/secure', fn($req, $res) =&gt; $res-&gt;withText('Welcome!')-&gt;send(), [$auth]);</span>

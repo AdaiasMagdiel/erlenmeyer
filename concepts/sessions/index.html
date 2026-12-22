@@ -1402,7 +1402,7 @@ in a clean and expressive way — no need to deal with <code>$_SESSION</code> di
 making it ideal for login states, form feedback, or transient notifications.</p>
 <hr />
 <h2 id="overview">🧩 Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The <code>Session</code> class wraps PHP’s native session API and ensures that a session is<br />
+<p>The <code>Session</code> class wraps PHP's native session API and ensures that a session is<br />
 always started automatically when needed.</p>
 <p>You can store, retrieve, check, and remove session data with clear, predictable methods.</p>
 <p>Example:</p>
@@ -1421,9 +1421,9 @@ always started automatically when needed.</p>
 </code></pre></div>
 <hr />
 <h2 id="starting-a-session">⚙️ Starting a Session<a class="headerlink" href="#starting-a-session" title="Permanent link">&para;</a></h2>
-<p>You don’t need to call <code>session_start()</code> manually —
+<p>You don't need to call <code>session_start()</code> manually —
 Erlenmeyer does this automatically whenever you interact with <code>Session</code>.</p>
-<p>If a session isn’t active yet, it’s started transparently.</p>
+<p>If a session isn't active yet, it's started transparently.</p>
 <hr />
 <h2 id="basic-api">🧱 Basic API<a class="headerlink" href="#basic-api" title="Permanent link">&para;</a></h2>
 <h3 id="storing-and-retrieving-values">Storing and Retrieving Values<a class="headerlink" href="#storing-and-retrieving-values" title="Permanent link">&para;</a></h3>
@@ -1439,8 +1439,8 @@ Erlenmeyer does this automatically whenever you interact with <code>Session</cod
 </code></pre></div>
 <hr />
 <h2 id="flash-messages">⚡ Flash Messages<a class="headerlink" href="#flash-messages" title="Permanent link">&para;</a></h2>
-<p>Flash messages are temporary session values that last <strong>for one request only</strong>.</p>
-<p>They’re perfect for redirect-based workflows — for example, after a form submission.</p>
+<p>Flash messages are temporary session values that stay until they are read <strong>once</strong>.</p>
+<p>They're perfect for redirect-based workflows — for example, after a form submission.</p>
 <div class="highlight"><pre><span></span><code><span class="x">// On form submission</span>
 <span class="x">Session::flash('success', 'User created successfully!');</span>
 <span class="x">return $res-&gt;redirect("/login");</span>
@@ -1458,7 +1458,7 @@ Erlenmeyer does this automatically whenever you interact with <code>Session</cod
 <ul>
 <li>Flash messages are stored internally under the <code>$_SESSION['flash']</code> array.</li>
 <li>When you call <code>getFlash()</code>, the item is returned and immediately removed.</li>
-<li>If the flash container becomes empty, it’s cleared completely.</li>
+<li>If the flash container becomes empty, it's cleared completely.</li>
 </ul>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><span class="x">Session::flash('notice', 'Settings saved!');</span>
@@ -1543,28 +1543,28 @@ to manage authentication in just a few lines.</p>
 <p>After any login or privilege change, call <code>Session::regenerate()</code> to replace the
 session ID with a new one. This prevents session fixation attacks where an attacker
 pre-sets a known session ID before the user authenticates.</p>
-<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;post(‘/login’, function ($req, $res) {</span>
+<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;post('/login', function ($req, $res) {</span>
 <span class="x">    $user = authenticate(</span>
-<span class="x">        $req-&gt;getFormDataParam(‘email’),</span>
-<span class="x">        $req-&gt;getFormDataParam(‘password’)</span>
+<span class="x">        $req-&gt;getFormDataParam('email'),</span>
+<span class="x">        $req-&gt;getFormDataParam('password')</span>
 <span class="x">    );</span>
 
 <span class="x">    if ($user) {</span>
 <span class="x">        Session::regenerate(); // Replace the session ID on privilege change</span>
-<span class="x">        Session::set(‘user_id’, $user[‘id’]);</span>
-<span class="x">        return $res-&gt;redirect(‘/dashboard’);</span>
+<span class="x">        Session::set('user_id', $user['id']);</span>
+<span class="x">        return $res-&gt;redirect('/dashboard');</span>
 <span class="x">    }</span>
 
-<span class="x">    Session::flash(‘error’, ‘Invalid credentials’);</span>
-<span class="x">    return $res-&gt;redirect(‘/login’);</span>
+<span class="x">    Session::flash('error', 'Invalid credentials');</span>
+<span class="x">    return $res-&gt;redirect('/login');</span>
 <span class="x">});</span>
 </code></pre></div>
 <h3 id="releasing-the-session-lock">Releasing the Session Lock<a class="headerlink" href="#releasing-the-session-lock" title="Permanent link">&para;</a></h3>
 <p>PHP holds a file-based session lock for the entire request. On apps with many concurrent
 AJAX calls or long-running operations, this causes requests from the same user to queue.
 Call <code>Session::close()</code> as soon as you are done writing to the session:</p>
-<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;post(‘/track’, function ($req, $res) {</span>
-<span class="x">    Session::set(‘last_seen’, time());</span>
+<div class="highlight"><pre><span></span><code><span class="x">$app-&gt;post('/track', function ($req, $res) {</span>
+<span class="x">    Session::set('last_seen', time());</span>
 <span class="x">    Session::close(); // Other tabs can now access the session immediately</span>
 
 <span class="x">    $data = doSlowWork();</span>
@@ -1575,7 +1575,7 @@ Call <code>Session::close()</code> as soon as you are done writing to the sessio
 <h2 id="notes-best-practices">⚖️ Notes &amp; Best Practices<a class="headerlink" href="#notes-best-practices" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>Sessions are automatically started</strong> when needed.
 ❌ <strong>Do not call <code>session_start()</code> manually</strong> — Erlenmeyer handles it.
-🧩 <strong>Flash data is temporary</strong> — once read, it’s gone.
+🧩 <strong>Flash data is temporary</strong> — once read, it's gone.
 🔒 <strong>Always validate user input</strong> before storing it in the session.
 🛡️ <strong>Call <code>Session::regenerate()</code></strong> after login to prevent session fixation.
 ⚡ <strong>Call <code>Session::close()</code></strong> before slow operations to unblock concurrent requests.</p>

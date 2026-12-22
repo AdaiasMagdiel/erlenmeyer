@@ -1475,16 +1475,18 @@ If a middleware doesn’t call <code>$next()</code>, the chain stops there.</p>
 <p>→ Executed in order: <strong>A → B → C</strong></p>
 <hr />
 <h2 id="example-chaining-multiple-middlewares">Example: chaining multiple middlewares<a class="headerlink" href="#example-chaining-multiple-middlewares" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="x">$log = fn($req, $res, $next) =&gt; (</span>
-<span class="x">    error_log("[LOG] {$req-&gt;getMethod()} {$req-&gt;getUri()}"),</span>
-<span class="x">    $next($req, $res, new stdClass())</span>
-<span class="x">);</span>
+<div class="highlight"><pre><span></span><code><span class="x">$log = function ($req, $res, $next, $params) {</span>
+<span class="x">    error_log("[LOG] {$req-&gt;getMethod()} {$req-&gt;getUri()}");</span>
+<span class="x">    $next($req, $res, $params);</span>
+<span class="x">};</span>
 
-<span class="x">$auth = fn($req, $res, $next) =&gt; (</span>
-<span class="x">    $req-&gt;getQueryParam('token') === 'secret'</span>
-<span class="x">        ? $next($req, $res, new stdClass())</span>
-<span class="x">        : $res-&gt;withText('Unauthorized')-&gt;setStatusCode(401)-&gt;send()</span>
-<span class="x">);</span>
+<span class="x">$auth = function ($req, $res, $next, $params) {</span>
+<span class="x">    if ($req-&gt;getQueryParam('token') !== 'secret') {</span>
+<span class="x">        $res-&gt;withText('Unauthorized')-&gt;setStatusCode(401)-&gt;send();</span>
+<span class="x">        return;</span>
+<span class="x">    }</span>
+<span class="x">    $next($req, $res, $params);</span>
+<span class="x">};</span>
 
 <span class="x">$app-&gt;addMiddleware($log);</span>
 <span class="x">$app-&gt;get('/admin', fn($req, $res) =&gt; $res-&gt;withText('Admin OK')-&gt;send(), [$auth]);</span>

@@ -1402,9 +1402,21 @@ header is <code>application/json</code>.</p>
 <p>Uploaded files are available through <code>getFile()</code> or <code>getFiles()</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$file = $req-&gt;getFile('avatar');</span>
 
-<span class="x">if ($file &amp;&amp; $file['error'] === UPLOAD_ERR_OK) {</span>
-<span class="x">    move_uploaded_file($file['tmp_name'], 'uploads/' . $file['name']);</span>
+<span class="x">if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] &gt; 2_000_000) {</span>
+<span class="x">    return $res-&gt;withError(400, 'Invalid upload');</span>
 <span class="x">}</span>
+
+<span class="x">// Decide the type from the content. The name and type sent by the client can be anything.</span>
+<span class="x">$extensions = ['image/jpeg' =&gt; 'jpg', 'image/png' =&gt; 'png'];</span>
+<span class="x">$type = mime_content_type($file['tmp_name']);</span>
+
+<span class="x">if (!isset($extensions[$type])) {</span>
+<span class="x">    return $res-&gt;withError(415, 'Only JPEG and PNG images are accepted');</span>
+<span class="x">}</span>
+
+<span class="x">// Generate the name yourself, and store it outside the public directory.</span>
+<span class="x">$name = bin2hex(random_bytes(16)) . '.' . $extensions[$type];</span>
+<span class="x">move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/' . $name);</span>
 </code></pre></div>
 <p>For multiple uploads under the same key:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$file1 = $req-&gt;getFile('images', 0);</span>
@@ -1489,9 +1501,11 @@ you can implement lightweight auth guards easily:</p>
 </tbody>
 </table>
 <hr />
-<div class="admonition note">
-<p class="admonition-title">Under the hood</p>
-<p>Request sanitizes all query and form values automatically with <code>htmlspecialchars()</code> to prevent accidental HTML injection.</p>
+<div class="admonition danger">
+<p class="admonition-title">Input is not sanitized</p>
+<p>Query, form, JSON, header and route values arrive exactly as the client sent them.
+Escape them when you print them (<code>htmlspecialchars($value, ENT_QUOTES, 'UTF-8')</code>),
+use prepared statements for SQL, and validate them before using them anywhere else.</p>
 </div>
 
 

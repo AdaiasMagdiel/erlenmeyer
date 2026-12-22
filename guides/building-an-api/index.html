@@ -1487,7 +1487,7 @@
 <span class="x">$app-&gt;setExceptionHandler(Throwable::class, function (Request $req, Response $res, Throwable $e) {</span>
 <span class="x">    $res-&gt;withJson([</span>
 <span class="x">        'error' =&gt; 'Server error',</span>
-<span class="x">        'message' =&gt; $e-&gt;getMessage(),</span>
+<span class="x">        'message' =&gt; 'Something went wrong',</span>
 <span class="x">    ])-&gt;setStatusCode(500)-&gt;send();</span>
 <span class="x">});</span>
 </code></pre></div>

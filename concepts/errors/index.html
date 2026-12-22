@@ -1364,12 +1364,12 @@ which is also customizable.</p>
 <span class="x">$app-&gt;setExceptionHandler(RuntimeException::class, function ($req, $res, $e) {</span>
 <span class="x">    $res-&gt;withJson([</span>
 <span class="x">        'error' =&gt; 'Runtime error',</span>
-<span class="x">        'message' =&gt; $e-&gt;getMessage(),</span>
+<span class="x">        'message' =&gt; 'Something went wrong',</span>
 <span class="x">    ])-&gt;setStatusCode(500)-&gt;send();</span>
 <span class="x">});</span>
 
 <span class="x">$app-&gt;setExceptionHandler(TypeError::class, function ($req, $res, $e) {</span>
-<span class="x">    $res-&gt;withText("Invalid type: {$e-&gt;getMessage()}")</span>
+<span class="x">    $res-&gt;withText("Invalid type")</span>
 <span class="x">        -&gt;setStatusCode(400)</span>
 <span class="x">        -&gt;send();</span>
 <span class="x">});</span>
@@ -1410,7 +1410,7 @@ and let more general ones handle everything else.</p>
 <span class="x">$app-&gt;setExceptionHandler(Throwable::class, fn($req, $res, $e) =&gt;</span>
 <span class="x">    $res-&gt;withJson([</span>
 <span class="x">        'error' =&gt; 'Unexpected server error',</span>
-<span class="x">        'message' =&gt; $e-&gt;getMessage()</span>
+<span class="x">        'message' =&gt; 'Something went wrong'</span>
 <span class="x">    ])-&gt;setStatusCode(500)-&gt;send()</span>
 <span class="x">);</span>
 </code></pre></div>

@@ -1534,19 +1534,19 @@ The <code>App</code> class instantiates and owns the router internally — you d
 </table>
 <p><strong>Returns:</strong> <code>array</code> on match, <code>null</code> if no route or redirect matches.</p>
 <h4 id="return-format-redirect-match">Return format — Redirect match<a class="headerlink" href="#return-format-redirect-match" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="x">[</span>
-<span class="x">    'type'   =&gt; 'redirect',</span>
-<span class="x">    'to'     =&gt; '/new-path',</span>
-<span class="x">    'status' =&gt; 301, // or 302</span>
-<span class="x">]</span>
+<div class="highlight"><pre><span></span><code>[
+    'type'   =&gt; 'redirect',
+    'to'     =&gt; '/new-path',
+    'status' =&gt; 301, // or 302
+]
 </code></pre></div>
 <h4 id="return-format-route-match">Return format — Route match<a class="headerlink" href="#return-format-route-match" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="x">[</span>
-<span class="x">    'type'        =&gt; 'route',</span>
-<span class="x">    'handler'     =&gt; callable,</span>
-<span class="x">    'middlewares' =&gt; [],</span>
-<span class="x">    'params'      =&gt; stdClass, // dynamic parameters extracted from the URI</span>
-<span class="x">]</span>
+<div class="highlight"><pre><span></span><code>[
+    'type'        =&gt; 'route',
+    'handler'     =&gt; callable,
+    'middlewares' =&gt; [],
+    'params'      =&gt; stdClass, // dynamic parameters extracted from the URI
+]
 </code></pre></div>
 <hr />
 <h2 id="route-parameter-syntax">Route Parameter Syntax<a class="headerlink" href="#route-parameter-syntax" title="Permanent link">&para;</a></h2>

@@ -1665,7 +1665,8 @@ as your app. This means:</p>
 <p>Test:</p>
 <div class="highlight"><pre><span></span><code><span class="x">$response = $client-&gt;get('/boom');</span>
 <span class="x">$this-&gt;assertEquals(500, $response-&gt;getStatusCode());</span>
-<span class="x">$this-&gt;assertStringContainsString('Boom', $response-&gt;getBody());</span>
+<span class="x">// The message is hidden unless the app calls setDebug()</span>
+<span class="x">$this-&gt;assertStringNotContainsString('Boom', $response-&gt;getBody());</span>
 </code></pre></div>
 <hr />
 <h2 id="session-testing">🧩 Session Testing<a class="headerlink" href="#session-testing" title="Permanent link">&para;</a></h2>
