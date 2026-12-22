@@ -142,10 +142,14 @@ class Request
         $this->method = strtoupper($this->server['REQUEST_METHOD'] ?? 'GET');
 
         if ($this->method === 'POST') {
-            if (isset($post['_method'])) {
-                $this->method = strtoupper(trim((string) $post['_method']));
-            } elseif (isset($this->server['HTTP_X_HTTP_METHOD_OVERRIDE'])) {
-                $this->method = strtoupper(trim((string) $this->server['HTTP_X_HTTP_METHOD_OVERRIDE']));
+            $override = isset($post['_method']) && is_string($post['_method'])
+                ? $post['_method']
+                : (string) ($this->server['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? '');
+            $override = strtoupper(trim($override));
+
+            // Only methods that also change state, so a POST can never pass as a safe one.
+            if (in_array($override, ['PUT', 'PATCH', 'DELETE'], true)) {
+                $this->method = $override;
             }
         }
     }

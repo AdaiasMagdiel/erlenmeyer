@@ -294,3 +294,25 @@ test('request getUserAgent returns null when not set', function () {
     $req = new Request(['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/']);
     expect($req->getUserAgent())->toBeNull();
 });
+
+test('request ignores a non-string _method override', function () {
+    $request = new Request(['REQUEST_METHOD' => 'POST'], [], ['_method' => ['x']]);
+
+    expect($request->getMethod())->toBe('POST');
+});
+
+test('request method override accepts only PUT, PATCH and DELETE', function (string $override, string $expected) {
+    $fromForm = new Request(['REQUEST_METHOD' => 'POST'], [], ['_method' => $override]);
+    $fromHeader = new Request(['REQUEST_METHOD' => 'POST', 'HTTP_X_HTTP_METHOD_OVERRIDE' => $override], [], []);
+
+    expect($fromForm->getMethod())->toBe($expected)
+        ->and($fromHeader->getMethod())->toBe($expected);
+})->with([
+    ['put', 'PUT'],
+    ['PATCH', 'PATCH'],
+    ['DELETE', 'DELETE'],
+    ['GET', 'POST'],
+    ['HEAD', 'POST'],
+    ['OPTIONS', 'POST'],
+    ['FOO', 'POST'],
+]);

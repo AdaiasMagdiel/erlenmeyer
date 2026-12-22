@@ -107,7 +107,7 @@ Checks whether a specific header exists.
 ### `getMethod(): string`
 
 Returns the HTTP request method.  
-Supports `_method` override via POST or `X-HTTP-Method-Override` header.
+Supports `_method` override via POST or `X-HTTP-Method-Override` header, limited to `PUT`, `PATCH` and `DELETE`.
 
 **Returns:** `string` – HTTP method (e.g., `GET`, `POST`, `PUT`, etc.).
 

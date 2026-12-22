@@ -2,6 +2,14 @@
 
 A record of all notable changes to **Erlenmeyer**.
 
+## [6.0.4] – 2026-12-22
+
+### 🛡️ **Security Improvements**
+
+- A POST with an array in `_method` (`_method[]=x`) no longer crashes the request. Non-string values are ignored.
+- Method override (`_method` and `X-HTTP-Method-Override`) now only accepts `PUT`, `PATCH` and `DELETE`. A POST can no longer present itself as `GET`, `HEAD` or `OPTIONS`, which could bypass checks that skip read-only methods.
+- The fatal error page no longer includes the PHP error message, which exposed file paths and stack traces even with `display_errors` off. The details still go to PHP's error log.
+
 ## [6.0.3] – 2026-12-18
 
 ### 🐛 **Bug Fixes**

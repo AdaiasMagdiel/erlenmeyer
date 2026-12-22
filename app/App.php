@@ -215,8 +215,7 @@ class App
 					header('Content-Type: application/json; charset=UTF-8');
 					echo json_encode(['error' => true, 'message' => 'Fatal Error']);
 				} else {
-					$safeMsg = htmlspecialchars($error['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-					echo "<h1>Fatal Error</h1><p>{$safeMsg}</p>";
+					echo "<h1>Fatal Error</h1>";
 				}
 			}
 		});
