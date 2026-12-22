@@ -52,12 +52,19 @@ Session::remove('user_id');
 Session::regenerate();
 ```
 
-Para apagar tudo, faça `$_SESSION = [];` depois de qualquer chamada a `Session`.
+Ou apague a sessão inteira de uma vez, o que também gera um novo ID. Ainda dá para registrar uma
+mensagem depois:
+
+```php
+Session::destroy();
+Session::flash('mensagem', 'Você saiu');
+```
 
 ## Configuração do cookie {#cookie-settings}
 
-Quem controla o cookie de sessão é o PHP. Configure antes de a sessão começar, normalmente no
-topo do `index.php`:
+O cookie de sessão sai como `HttpOnly` e `SameSite=Lax`, a menos que você configure valores mais
+restritos. Acrescente `secure` quando o site usar HTTPS. Configure antes de a sessão começar,
+normalmente no topo do `index.php`:
 
 ```php
 session_set_cookie_params([
@@ -66,6 +73,9 @@ session_set_cookie_params([
     'samesite' => 'Lax',    // não vai em envios de formulário de outros sites
 ]);
 ```
+
+Para não usar esses padrões, por exemplo quando outro site precisa devolver o cookie ao seu,
+chame `session_start()` com as suas opções antes de usar `Session`.
 
 ## Trava
 

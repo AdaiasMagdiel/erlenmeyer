@@ -43,6 +43,10 @@ Confere sem remover.
 
 Troca o ID da sessão. Chame depois de entrar ou sair.
 
+### `destroy(): void`
+
+Apaga todos os dados da sessão e troca o ID. Chame antes de qualquer saída.
+
 ### `close(): void`
 
 Grava e libera a trava.

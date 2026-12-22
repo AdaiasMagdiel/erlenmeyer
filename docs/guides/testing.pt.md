@@ -70,8 +70,10 @@ $response->getCookies();
 
 ## Sessões entre testes
 
-As requisições de um teste compartilham o `$_SESSION`, então o login se mantém. Cookies não são
-guardados. Limpe a sessão para um teste não afetar o outro:
+As requisições de um teste compartilham o `$_SESSION`, então o login se mantém. Cada cliente
+também guarda os cookies que recebe e os devolve; veja com `getCookieJar()`, descarte com
+`clearCookies()`, ou envie um com a opção `cookies`. Limpe a sessão para um teste não afetar o
+outro:
 
 ```php
 beforeEach(function () {
@@ -87,8 +89,8 @@ recebeu 500, chame `$app->setDebug()` no teste, ou leia o log.
 
 ## O que difere de um servidor real
 
-O `ErlenClient` chama `App::handle()`, não `run()`: warnings do PHP não viram exceções, e headers
-de verdade não são enviados. Confira manualmente os fluxos importantes em um navegador.
+Warnings viram exceções, como em um servidor real. O `ErlenClient` chama `App::handle()`, não
+`run()`: headers de verdade não são enviados e erros fatais não são capturados. Confira manualmente os fluxos importantes em um navegador.
 
 ## Veja também
 

@@ -69,12 +69,17 @@ $res->withCookie('tema', 'escuro', time() + 86400 * 30, secure: true, httpOnly: 
 $res->withCookie('tema', '', 1);                  // apagar: uma data no passado
 ```
 
-Os argumentos são `name, value, expire, path, domain, secure, httpOnly`. Leia cookies em
+Os argumentos são `name, value, expire, path, domain, secure, httpOnly, sameSite`. Leia cookies em
 `$_COOKIE`.
 
-`withCookie()` não define `SameSite`. Quando precisar, use o `setcookie()` do PHP:
-`setcookie($nome, $valor, ['samesite' => 'Lax', ...])`. Para o cookie de sessão, veja
-[Sessões](sessions.md#cookie-settings).
+`sameSite` controla se o cookie acompanha requisições iniciadas por outros sites:
+
+```php
+$res->withCookie('prefs', 'compacto', secure: true, sameSite: 'Lax');
+```
+
+`'Strict'` nunca envia, `'Lax'` envia quando o visitante segue um link, e `'None'` sempre envia e
+exige `secure`. Para o cookie de sessão, veja [Sessões](sessions.md#cookie-settings).
 
 ## Arquivos
 

@@ -43,6 +43,10 @@ Checks without removing.
 
 Replaces the session ID. Call after signing in or out.
 
+### `destroy(): void`
+
+Erases all session data and changes the ID. Call it before any output.
+
 ### `close(): void`
 
 Saves and releases the lock.

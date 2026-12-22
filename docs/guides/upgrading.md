@@ -1,5 +1,17 @@
 # Upgrading
 
+## From 7.0 to 7.1
+
+Nothing needs rewriting, but check these:
+
+- A path that exists for another method now answers 405 instead of 404.
+- The session cookie is `HttpOnly` and `SameSite=Lax` by default. If another site must post back to
+  yours with the session, such as a payment or single sign-on return, start the session yourself
+  with `'cookie_samesite' => 'None'` and `'cookie_secure' => true`.
+- `ErlenClient` keeps cookies and turns warnings into errors, so a test may now fail where the
+  real application would too.
+- `setCORS()` no longer sends credentials with a `'*'` origin.
+
 ## From 6.x to 7.0
 
 Update the constraint in `composer.json`:

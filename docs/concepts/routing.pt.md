@@ -29,7 +29,8 @@ $app->any('/webhook', $webhook);                      // todos
 
 `GET` também responde `HEAD`, a menos que você registre uma rota `HEAD` para o mesmo caminho.
 
-Um caminho que só existe para outro método responde **404**, não 405.
+Um caminho que só existe para outros métodos responde **405** com o header `Allow`. Troque a página
+com `set405Handler()`. O middleware global roda antes dela.
 
 ## Parâmetros
 

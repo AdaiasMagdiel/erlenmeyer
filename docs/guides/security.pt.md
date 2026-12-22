@@ -9,8 +9,8 @@ O Erlenmeyer traz poucos padrões e não adivinha. Esta página lista o que **vo
 - Recusa injeção de headers pelas conferências do próprio `header()` do PHP.
 - Marca como `HttpOnly`, por padrão, os cookies criados com `withCookie()`.
 
-Ele **não** escapa a saída, não valida entrada, não protege contra CSRF, não limita requisições e
-não define headers de segurança.
+Ele **não** escapa a saída, não valida entrada, não limita requisições e
+não define headers de segurança. A proteção contra CSRF existe, mas fica desligada até você ligá-la.
 
 ## Cross-site scripting (XSS)
 
@@ -33,14 +33,29 @@ $consulta->execute([$req->getFormDataParam('email')]);
 
 Nomes de coluna e `ORDER BY` não aceitam `?`: escolha-os de uma lista escrita por você.
 
-## Cross-site request forgery (CSRF)
+## Cross-site request forgery (CSRF) {#cross-site-request-forgery-csrf}
 
 Necessário sempre que o navegador se autentica por cookie, o que inclui sessões. APIs que só
 aceitam o header `Authorization` não precisam.
 
+Ligue a proteção embutida e coloque o campo em todo formulário:
+
 ```php
---8<-- "examples/notes/src/security.php"
+use AdaiasMagdiel\Erlenmeyer\Csrf;
+
+$app->addMiddleware(Csrf::middleware(['/webhooks/*', '/api/*']));
 ```
+
+```html+php
+<form method="post" action="/perfil">
+    <?= \AdaiasMagdiel\Erlenmeyer\Csrf::field() ?>
+    <button>Salvar</button>
+</form>
+```
+
+O JavaScript envia o token no header `X-CSRF-Token`. Coloque como exceção só caminhos que não
+dependem de cookies, como webhooks com assinatura própria. Chame `Csrf::regenerate()` depois de
+entrar e de sair.
 
 Defina também o `samesite` no [cookie de sessão](../concepts/sessions.md#cookie-settings), e nunca
 altere dados em um `GET`.

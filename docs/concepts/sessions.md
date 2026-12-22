@@ -50,12 +50,19 @@ Session::remove('user_id');
 Session::regenerate();
 ```
 
-To erase everything, clear `$_SESSION = [];` after any `Session` call.
+Or erase the whole session at once, which also gives a new ID. You can still flash a message
+afterwards:
+
+```php
+Session::destroy();
+Session::flash('message', 'You signed out');
+```
 
 ## Cookie settings
 
-PHP controls the session cookie. Configure it before the session starts, typically at the top of
-`index.php`:
+The session cookie is `HttpOnly` and `SameSite=Lax` unless you configured stricter values. Add
+`secure` yourself when the site uses HTTPS. Configure it before the session starts, typically at
+the top of `index.php`:
 
 ```php
 session_set_cookie_params([
@@ -64,6 +71,9 @@ session_set_cookie_params([
     'samesite' => 'Lax',    // not sent with cross-site form posts
 ]);
 ```
+
+To opt out of these defaults, for example when another site must send the cookie back to yours,
+call `session_start()` with your own options before using `Session`.
 
 ## Locking
 

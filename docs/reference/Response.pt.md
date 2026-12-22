@@ -81,9 +81,9 @@ Define o `Content-Type`.
 
 O último valor definido com `setContentType()`.
 
-### `withCookie(string $name, string $value, int $expire = 0, string $path = '/', string $domain = '', bool $secure = false, bool $httpOnly = true): self`
+### `withCookie(string $name, string $value, int $expire = 0, string $path = '/', string $domain = '', bool $secure = false, bool $httpOnly = true, ?string $sameSite = null): self`
 
-Adiciona um cookie. `$expire` é um tempo Unix; 0 dura a sessão do navegador. Sem `SameSite`.
+Adiciona um cookie. `$expire` é um tempo Unix; 0 dura a sessão do navegador. `sameSite` é `Lax`, `Strict` ou `None`.
 
 ### `getCookies(): array`
 

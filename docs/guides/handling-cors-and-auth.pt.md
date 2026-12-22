@@ -29,7 +29,8 @@ $app->addMiddleware(function ($req, $res, $next, $params) {
 ```
 
 `'origin' => '*'` libera qualquer site. Serve para dados públicos, e o navegador recusa essa opção
-junto com `'credentials' => true`, necessária só se o navegador precisar mandar cookies.
+junto com `'credentials' => true`, necessária só se o navegador precisar mandar cookies. Com `'*'`, o header de credenciais não
+é enviado e uma linha vai para o log.
 
 !!! warning
     Um [fallback handler](../concepts/routing.md#unknown-paths) pula o middleware global, então

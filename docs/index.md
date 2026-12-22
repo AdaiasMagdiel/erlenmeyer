@@ -36,7 +36,7 @@ Knowing this early saves you time.
 | ------------------------ | ---------------------------------------------------------------------- |
 | Database access          | Use PDO or any library you like. The [tutorial](tutorial/database.md) uses PDO. |
 | Templates                | PHP files through [`withTemplate()`](concepts/templates.md), or a library such as Twig. |
-| CSRF protection          | Write a short middleware, shown in [Security](guides/security.md).     |
+| CSRF protection          | Turn on the included `Csrf` middleware, see [Security](guides/security.md). |
 | Authentication           | Sessions or tokens, shown in [CORS and authentication](guides/handling-cors-and-auth.md). |
 | Input validation         | PHP's `filter_var()` or a validation library.                          |
 | Static files             | Your web server delivers them. See [Deployment](guides/deployment.md). |

@@ -17,7 +17,7 @@ Sends a request.
 
 ### `request(string $method, string $uri, array $options = []): Response`
 
-Options: `headers`, `query`, `json`, `form_params`, `files`, `body`.
+Options: `headers`, `query`, `json`, `form_params`, `files`, `body`, `cookies`.
 
 ### `withHeaders(array $headers): self`
 
@@ -30,3 +30,11 @@ Removes them.
 ### `showOutput(bool $show = true): self`
 
 Lets route output through.
+
+### `getCookieJar(): array`
+
+The cookies the client holds.
+
+### `clearCookies(): self`
+
+Forgets them.

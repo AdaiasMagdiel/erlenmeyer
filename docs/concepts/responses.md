@@ -67,11 +67,17 @@ $res->withCookie('theme', 'dark', time() + 86400 * 30, secure: true, httpOnly: f
 $res->withCookie('theme', '', 1);              // delete: a date in the past
 ```
 
-The arguments are `name, value, expire, path, domain, secure, httpOnly`. Read cookies from
-`$_COOKIE`.
+The arguments are `name, value, expire, path, domain, secure, httpOnly, sameSite`. Read cookies
+from `$_COOKIE`.
 
-`withCookie()` cannot set `SameSite`. When you need it, use PHP's
-`setcookie($name, $value, ['samesite' => 'Lax', ...])`. For the session cookie, see
+`sameSite` controls whether the cookie travels with requests started by other sites:
+
+```php
+$res->withCookie('prefs', 'compact', secure: true, sameSite: 'Lax');
+```
+
+`'Strict'` never sends it, `'Lax'` sends it when the visitor follows a link, and `'None'` always
+sends it and requires `secure`. For the session cookie, see
 [Sessions](sessions.md#cookie-settings).
 
 ## Files

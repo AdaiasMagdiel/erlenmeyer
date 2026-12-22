@@ -70,8 +70,10 @@ $response->getCookies();
 
 ## Sessions between tests
 
-Requests of one test share `$_SESSION`, so signing in carries over. Cookies are not stored.
-Clear the session so tests do not affect each other:
+Requests of one test share `$_SESSION`, so signing in carries over. Each client also keeps the
+cookies it receives and sends them back; see them with `getCookieJar()`, drop them with
+`clearCookies()`, or send one with the `cookies` option. Clear the session so tests do not affect
+each other:
 
 ```php
 beforeEach(function () {
@@ -87,8 +89,8 @@ A test of an error page sees what a visitor sees, without the message. To see wh
 
 ## What differs from a real server
 
-`ErlenClient` calls `App::handle()`, not `run()`: PHP warnings are not turned into exceptions,
-and real headers are not sent. Keep one manual check of important flows in a browser.
+Warnings become exceptions, as on a real server. `ErlenClient` calls `App::handle()`, not
+`run()`: real headers are not sent and fatal errors are not caught. Keep one manual check of important flows in a browser.
 
 ## See also
 

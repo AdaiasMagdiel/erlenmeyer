@@ -87,7 +87,7 @@ Whether `X-Requested-With` is `XMLHttpRequest`.
 
 ### `isSecure(): bool`
 
-Whether PHP sees HTTPS.
+Whether the visitor used HTTPS, from `X-Forwarded-Proto` behind a trusted proxy, otherwise from PHP.
 
 ### `static setTrustedProxies(array $ips): void`
 

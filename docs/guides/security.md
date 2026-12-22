@@ -9,8 +9,8 @@ Erlenmeyer gives you few defaults and does not guess. This page lists what **you
 - Rejects header injection through PHP's own `header()` checks.
 - Marks cookies created by `withCookie()` as `HttpOnly` by default.
 
-It does **not** escape output, validate input, protect against CSRF, limit request rates or set
-security headers.
+It does **not** escape output, validate input, limit request rates or set
+security headers. CSRF protection exists but is off until you add it.
 
 ## Cross-site scripting (XSS)
 
@@ -39,9 +39,24 @@ Column names and `ORDER BY` cannot be placeholders: pick them from a list you wr
 Needed whenever the browser authenticates by cookie, including sessions. APIs that only accept an
 `Authorization` header do not need it.
 
+Turn on the built-in protection and put the field in every form:
+
 ```php
---8<-- "examples/notes/src/security.php"
+use AdaiasMagdiel\Erlenmeyer\Csrf;
+
+$app->addMiddleware(Csrf::middleware(['/webhooks/*', '/api/*']));
 ```
+
+```html+php
+<form method="post" action="/profile">
+    <?= \AdaiasMagdiel\Erlenmeyer\Csrf::field() ?>
+    <button>Save</button>
+</form>
+```
+
+JavaScript sends the token in the `X-CSRF-Token` header instead. List as exceptions only paths
+that do not rely on cookies, such as webhooks with their own signature. Call `Csrf::regenerate()`
+after signing in and out.
 
 Also set `samesite` on the [session cookie](../concepts/sessions.md#cookie-settings), and never
 change data on `GET`.

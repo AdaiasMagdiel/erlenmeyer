@@ -55,6 +55,10 @@ Adiciona um middleware a todas as rotas e ao handler de 404.
 
 Chamado com `($req, $res, $params)` quando nada casa.
 
+### `set405Handler(callable $action): void`
+
+Chamado quando o caminho só tem rotas para outros métodos. O header `Allow` já está definido.
+
 ### `setFallbackHandler(callable $action): void`
 
 Substitui o handler de 404. O middleware global não roda antes dele.

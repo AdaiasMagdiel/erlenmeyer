@@ -39,8 +39,8 @@ in the body: read it with `getJson()` or `getRawBody()`.
 
 ## JSON
 
-`getJson()` **throws** if the `Content-Type` does not start with `application/json` or the body is
-invalid. An uncaught exception is a 500, so turn it into a 400:
+`getJson()` **throws** if the `Content-Type` is not `application/json` (or a type ending in
+`+json`) or the body is invalid. An uncaught exception is a 500, so turn it into a 400:
 
 ```php
 try {

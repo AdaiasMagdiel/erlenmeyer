@@ -39,8 +39,8 @@ vindo de um cliente de API, manda os dados no corpo: leia com `getJson()` ou `ge
 
 ## JSON
 
-`getJson()` **lança exceção** se o `Content-Type` não começar com `application/json` ou se o corpo
-for inválido. Uma exceção não tratada é um 500, então transforme em 400:
+`getJson()` **lança exceção** se o `Content-Type` não for `application/json` (ou um tipo terminado
+em `+json`) ou se o corpo for inválido. Uma exceção não tratada é um 500, então transforme em 400:
 
 ```php
 try {

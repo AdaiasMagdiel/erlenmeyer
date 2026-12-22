@@ -1,5 +1,17 @@
 # Atualizando
 
+## Da 7.0 para a 7.1
+
+Nada precisa ser reescrito, mas confira:
+
+- Um caminho que existe para outro método agora responde 405 em vez de 404.
+- O cookie de sessão é `HttpOnly` e `SameSite=Lax` por padrão. Se outro site precisa enviar um
+  formulário de volta ao seu usando a sessão, como o retorno de um pagamento ou de um login único,
+  inicie a sessão você mesmo com `'cookie_samesite' => 'None'` e `'cookie_secure' => true`.
+- O `ErlenClient` guarda cookies e transforma warnings em erros, então um teste pode passar a
+  falhar onde a aplicação real também falharia.
+- `setCORS()` não envia mais credenciais com a origem `'*'`.
+
 ## Da 6.x para a 7.0
 
 Atualize a restrição no `composer.json`:

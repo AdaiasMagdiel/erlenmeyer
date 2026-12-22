@@ -2,10 +2,29 @@
 
 A record of all notable changes to **Erlenmeyer**.
 
-## [Unreleased]
+## [7.1.0] – 2026-12-22
+
+### ✨ **Features**
+
+- A path that has routes only for other methods answers `405 Method Not Allowed` with an `Allow` header, instead of 404. Customize it with `set405Handler()`.
+- `withCookie()` accepts `sameSite`.
+- New `Csrf` class with a middleware against cross-site request forgery.
+- `Session::destroy()` erases the session and changes its ID.
+- `Request::isSecure()` reads `X-Forwarded-Proto` from trusted proxies.
+- `getJson()` accepts structured types such as `application/vnd.api+json`.
+- `ErlenClient` keeps cookies between requests and turns warnings into errors, as `App::run()` does.
+- Tested on PHP 8.5.
+
+### ⚠️ **Behavior changes**
+
+- The session cookie is now `HttpOnly` and `SameSite=Lax` unless you set stricter values. Call `session_start()` yourself to opt out.
+- `setCORS()` no longer sends `Access-Control-Allow-Credentials` with a `*` origin.
 
 ### 🐛 **Bug Fixes**
 
+- A session key named `flash` no longer collides with flash messages, which caused a fatal error.
+- Header names are matched regardless of case, so `Content-Type` is no longer sent twice.
+- Download names with accents or quotes are encoded correctly.
 - `withTemplate()` no longer ignores template variables named `level`, `data` or `templatePath`.
 
 ### 📚 **Documentation**

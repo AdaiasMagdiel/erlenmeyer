@@ -155,9 +155,9 @@ $app->setTrustedProxies(['172.18.0.1']); // IP do seu proxy ou balanceador
 Nunca confie em um IP que você não controla. Veja
 [Requisições](../concepts/requests.md#behind-a-proxy).
 
-**Detecção de HTTPS.** `Request::isSecure()` confere `$_SERVER['HTTPS']` e
-`$_SERVER['SERVER_PORT']`, que não refletem a realidade quando o TLS termina no proxy. O
-`php_fastcgi` do Caddy define isso corretamente; no Nginx ou em FastCGI próprio, use
+**Detecção de HTTPS.** `Request::isSecure()` lê o `X-Forwarded-Proto` de um proxy confiável, então
+a linha acima basta se o seu proxy enviar esse header. Caso contrário, confere
+`$_SERVER['HTTPS']` e a porta; com FastCGI atrás de um proxy que termina o TLS, use
 `fastcgi_param HTTPS on;`.
 
 ---

@@ -55,6 +55,10 @@ Adds a middleware to every route and to the 404 handler.
 
 Called with `($req, $res, $params)` when nothing matches.
 
+### `set405Handler(callable $action): void`
+
+Called when the path has routes only for other methods. The `Allow` header is already set.
+
 ### `setFallbackHandler(callable $action): void`
 
 Replaces the 404 handler. Global middleware does not run before it.

@@ -75,6 +75,7 @@ nav:
       - Request: reference/Request.md
       - Response: reference/Response.md
       - Session: reference/Session.md
+      - Csrf: reference/Csrf.md
       - ExceptionHandler: reference/ExceptionHandler.md
       - ErlenClient: reference/Testing/ErlenClient.md
       - Custom handlers: advanced/custom-handlers.md

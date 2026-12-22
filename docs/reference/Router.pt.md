@@ -11,6 +11,10 @@
 
 Registra uma rota. `[nome]` casa com qualquer caractere exceto `/`. Lança `InvalidArgumentException` para método desconhecido.
 
+### `allowedMethods(string $uri): array`
+
+Os métodos que têm rota para o caminho.
+
 ### `redirect(string $from, string $to, bool $permanent = false): void`
 
 Registra um redirecionamento.

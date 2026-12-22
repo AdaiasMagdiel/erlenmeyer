@@ -36,7 +36,7 @@ Saber disso cedo economiza tempo.
 | ------------------------- | ------------------------------------------------------------------------ |
 | Acesso a banco de dados   | Use PDO ou a biblioteca que quiser. O [tutorial](tutorial/database.md) usa PDO. |
 | Templates                 | Arquivos PHP com [`withTemplate()`](concepts/templates.md), ou uma biblioteca como o Twig. |
-| Proteção contra CSRF      | Escreva um middleware curto, mostrado em [Segurança](guides/security.md). |
+| Proteção contra CSRF      | Ligue o middleware `Csrf` incluído, veja [Segurança](guides/security.md). |
 | Autenticação              | Sessões ou tokens, em [CORS e autenticação](guides/handling-cors-and-auth.md). |
 | Validação de entrada      | `filter_var()` do PHP ou uma biblioteca de validação.                    |
 | Arquivos estáticos        | Seu servidor web os entrega. Veja [Deploy](guides/deployment.md).        |

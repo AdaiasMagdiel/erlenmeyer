@@ -11,6 +11,10 @@
 
 Registers a route. `[name]` matches any characters except `/`. Throws `InvalidArgumentException` for an unknown method.
 
+### `allowedMethods(string $uri): array`
+
+The methods that have a route for the path.
+
 ### `redirect(string $from, string $to, bool $permanent = false): void`
 
 Registers a redirect.
