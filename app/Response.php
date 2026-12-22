@@ -234,8 +234,11 @@ class Response
         ob_start();
 
         try {
-            extract($data, EXTR_SKIP);
-            include $templatePath;
+            // A separate scope, so no local variable here can hide one of the template's.
+            (function () {
+                extract(func_get_arg(1), EXTR_SKIP);
+                include func_get_arg(0);
+            })->call($this, $templatePath, $data);
             $html = ob_get_clean();
         } catch (Throwable $e) {
             // Drop the half-rendered page, including buffers the template opened.

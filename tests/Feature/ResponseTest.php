@@ -347,3 +347,13 @@ test('a failing template leaves no partial output behind', function () {
     expect($output)->toBe('')
         ->and(ob_get_level())->toBe($level);
 });
+
+test('template variables can use any name', function () {
+    $template = tempnam(sys_get_temp_dir(), 'tpl');
+    file_put_contents($template, '<?= $level ?>,<?= $data ?>,<?= $templatePath ?>');
+
+    $response = (new Response())->withTemplate($template, ['level' => 'a', 'data' => 'b', 'templatePath' => 'c']);
+    unlink($template);
+
+    expect($response->getBody())->toBe('a,b,c');
+});
